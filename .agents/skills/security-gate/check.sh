@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Verifies the 7 acceptance criteria of the security-gate skill (see SKILL.md).
+# Since M3-S09, criteria 5-7 also cover the Milestone 3 code and test page (src/, dist-page/).
 # Usage: bash .agents/skills/security-gate/check.sh <milestone>
 # Prints one PASS / FAIL / SKIP line per criterion; exits 0 only when there is no FAIL.
 set -uo pipefail
@@ -64,53 +65,65 @@ else
   fail 4 "$desc" "$(echo "$audit_out" | grep -E '^Severity|GHSA' | tr -s ' │' ' ' | tr '\n' ' ' | sed 's/ *$//')"
 fi
 
-# 5. The static site server serves only the dist/ allowlist copy (SEC-1): no dotfiles, .git, docs or listings.
-desc="static server (pnpm build:site, then http-server dist -d false) does not serve /.env, /.git/config, /.mcp.json or /memory-bank/"
-if ! build_out="$(pnpm build:site 2>&1)"; then
-  build_failed=1
-else
-  build_failed=0
-  npx -y "$HTTP_SERVER" dist -p "$PORT" -a 127.0.0.1 -d false -c-1 -s >/dev/null 2>&1 &
+# 5. The static servers serve only their allowlist copies (SEC-1): no dotfiles, .git, docs or listings.
+#    The site (pnpm build:site -> dist/) and, since M3-S09, the test page (pnpm build:page -> dist-page/).
+# Usage: check_served <label> <build script> <served dir> <path>...
+check_served() {
+  local label="$1" build="$2" dir="$3"
+  shift 3
+  local desc="static server ($label: pnpm $build, then http-server $dir -d false) does not serve $*"
+  local build_out server_pid="" up=0
+  if ! build_out="$(pnpm "$build" 2>&1)"; then
+    fail 5 "$desc" "pnpm $build failed: $(echo "$build_out" | tail -1)"
+    return
+  fi
+  npx -y "$HTTP_SERVER" "$dir" -p "$PORT" -a 127.0.0.1 -d false -c-1 -s >/dev/null 2>&1 &
   server_pid=$!
-fi
-up=0
-for _ in $(seq 1 60); do
-  [ "$build_failed" -eq 1 ] && break
-  if curl -s -o /dev/null "http://127.0.0.1:$PORT/"; then up=1; break; fi
-  sleep 0.5
-done
-if [ "$build_failed" -eq 1 ]; then
-  fail 5 "$desc" "pnpm build:site failed: $(echo "$build_out" | tail -1)"
-elif [ "$up" -eq 0 ]; then
-  fail 5 "$desc" "server did not start on port $PORT"
-else
-  exposed=()
-  for path in /.env /.git/config /.mcp.json /memory-bank/; do
-    code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT$path")"
-    [ "$code" = "200" ] && exposed+=("$path=200")
+  for _ in $(seq 1 60); do
+    if curl -s -o /dev/null "http://127.0.0.1:$PORT/"; then up=1; break; fi
+    sleep 0.5
   done
-  if [ ${#exposed[@]} -eq 0 ]; then pass 5 "$desc"; else fail 5 "$desc" "${exposed[*]}"; fi
-fi
-# http-server renames its process to "http-server", so stop it by the port it listens on.
-for pid in $(ss -ltnpH "sport = :$PORT" 2>/dev/null | grep -oE 'pid=[0-9]+' | cut -d= -f2); do kill "$pid" 2>/dev/null; done
-if [ -n "${server_pid:-}" ]; then
+  if [ "$up" -eq 0 ]; then
+    fail 5 "$desc" "server did not start on port $PORT"
+  else
+    local exposed=() path code
+    for path in "$@"; do
+      code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT$path")"
+      [ "$code" = "200" ] && exposed+=("$path=200")
+    done
+    if [ ${#exposed[@]} -eq 0 ]; then pass 5 "$desc"; else fail 5 "$desc" "${exposed[*]}"; fi
+  fi
+  # http-server renames its process to "http-server", so stop it by the port it listens on.
+  for pid in $(ss -ltnpH "sport = :$PORT" 2>/dev/null | grep -oE 'pid=[0-9]+' | cut -d= -f2); do kill "$pid" 2>/dev/null; done
   kill "$server_pid" 2>/dev/null
   wait "$server_pid" 2>/dev/null
-fi
-
-# 6. validation.js uses no unsafe DOM APIs, storage or network calls.
-desc="validation.js has no innerHTML, outerHTML, insertAdjacentHTML, eval, document.write, localStorage, sessionStorage, fetch or XMLHttpRequest"
-if [ ! -f validation.js ]; then
-  skip 6 "$desc" "validation.js does not exist yet"
+}
+check_served "site" build:site dist /.env /.git/config /.mcp.json /memory-bank/
+if [ -f src/index.html ]; then
+  check_served "test page" build:page dist-page /.env /.git/config /.mcp.json /memory-bank/ /src/page.ts /tsconfig.json
 else
-  bad="$(grep -nE '\b(innerHTML|outerHTML|insertAdjacentHTML|eval|localStorage|sessionStorage|fetch|XMLHttpRequest)\b|document\.write' validation.js | cut -d: -f1 | tr '\n' ' ')"
-  if [ -z "$bad" ]; then pass 6 "$desc"; else fail 6 "$desc" "validation.js lines $bad"; fi
+  skip 5 "static server (test page)" "src/index.html does not exist yet"
 fi
 
-# 7. Every site page has a CSP meta tag, and every target="_blank" link has rel="noopener noreferrer".
-desc="every site page has a CSP meta tag and rel=\"noopener noreferrer\" on target=\"_blank\" links"
+# 6. validation.js, and since M3-S09 src/page.ts and src/utils/*.ts, use no unsafe DOM APIs, storage or network calls.
 shopt -s nullglob
-pages=(*.html es/*.html)
+script_files=(validation.js src/page.ts src/utils/*.ts)
+shopt -u nullglob
+existing=()
+for f in "${script_files[@]}"; do [ -f "$f" ] && existing+=("$f"); done
+desc="validation.js, src/page.ts and src/utils/*.ts have no innerHTML, outerHTML, insertAdjacentHTML, eval, document.write, localStorage, sessionStorage, fetch or XMLHttpRequest"
+if [ ${#existing[@]} -eq 0 ]; then
+  skip 6 "$desc" "none of these files exists yet"
+else
+  bad="$(grep -nHE '\b(innerHTML|outerHTML|insertAdjacentHTML|eval|localStorage|sessionStorage|fetch|XMLHttpRequest)\b|document\.write' "${existing[@]}" | cut -d: -f1,2 | tr '\n' ' ')"
+  if [ -z "$bad" ]; then pass 6 "$desc (${#existing[@]} files)"; else fail 6 "$desc" "$bad"; fi
+fi
+
+# 7. Every site page (and, since M3-S09, the test page src/index.html) has a CSP meta tag,
+#    and every target="_blank" link has rel="noopener noreferrer".
+desc="every site page and the test page have a CSP meta tag and rel=\"noopener noreferrer\" on target=\"_blank\" links"
+shopt -s nullglob
+pages=(*.html es/*.html src/index.html)
 shopt -u nullglob
 if [ ${#pages[@]} -eq 0 ]; then
   skip 7 "$desc" "no site HTML pages yet"

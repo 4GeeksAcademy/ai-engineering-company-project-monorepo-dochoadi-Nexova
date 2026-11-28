@@ -285,3 +285,10 @@ test("no report changes its input (frozen lists passed directly, compared with a
 
   assert.deepEqual([sampleCandidates, sampleSelectionProcesses, sampleSupportTickets, sampleRankingDecisions], before);
 });
+
+// --- Invalid values (S09 edge-case table) ------------------------------------
+
+test("findTopSkills does not count a skill that is only spaces", () => {
+  const candidates = [withSkills("C-1", ["  ", "Go"]), withSkills("C-2", [""])];
+  assert.deepEqual(findTopSkills(candidates, 5), [{ skill: "Go", count: 1 }]);
+});

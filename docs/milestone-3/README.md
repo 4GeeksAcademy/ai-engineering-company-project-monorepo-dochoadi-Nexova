@@ -15,3 +15,7 @@ Documentation of Milestone 3: TypeScript utilities for Nexova's candidate scorin
 | [`verification.md`](./verification.md) | What each step delivered, the commands, the real results and the problems found. |
 | [`learning-log.md`](./learning-log.md) | Plain-language log of each step, with "How it works". |
 | [`issues-log-m3.md`](./issues-log-m3.md) | Issues and fixes log: cause, fix, step, status and evidence of every problem. |
+| [`security.md`](./security.md) | Security gate results (S09): what `security-gate` checks now, its output, `/security-review` and the review findings. |
+| [`accessibility.md`](./accessibility.md) | Accessibility gate results (S09): what `a11y-gate` checks now (including the test page and criterion 9), its output and the forced-colors review. |
+| [`a11y/`](./a11y/) | Forced-colors screenshots from `a11y-gate` (site pages; the test page in `a11y/test-page/`). |
+| [`screenshots/`](./screenshots/) | Screenshots of the test page (S08). |

@@ -634,3 +634,73 @@ What was done in each step, in plain words.
 
 **Commit:** `[M3-S08] feat(test-page): add Tailwind test page for the domain functions and finish the demo`
 
+**Commit hash:** `061cbed` (recorded in S09)
+
+## S09 — Quality gates and full re-check (2026-11-28)
+
+**What was done**
+- Widened the two automatic checks (the "gates") so they now also judge the new code in `src/` and the test page, not only the Milestone 2 website.
+- Added a new check that catches the problem you found in S08: form boxes in the same row that don't start at the same height.
+- Had the work reviewed three ways:
+  - Claude Code's built-in code review;
+  - its security review;
+  - a separate reviewer agent that judged 16 evaluation points on its own.
+- Fixed the four small findings, and listed the bigger ones for you.
+- Added 16 tests that check purity and explicit types, and 4 more edge-case tests.
+- Re-checked every row of the evaluation table.
+
+**How it works**
+- **What a gate is:** a script that runs before every pull request and answers only "pass" or "fail". It is useful only if it really fails when something is wrong, so we broke the code on purpose three times:
+  - putting `innerHTML` in the page: the security gate failed on criterion 6;
+  - deleting the page's security header (CSP): it failed on criterion 7;
+  - rebuilding your misaligned salary field: the accessibility gate failed on criterion 9 and named the three fields.
+  - After each mistake, the code was put back and both gates passed again.
+- **How the alignment check decides two fields are in the same row:**
+  1. For each box (input or dropdown) inside a form, it finds the box's "wrapper": the block that sits directly in the form's grid or flex layout, usually a label plus its box.
+  2. Wrappers whose tops are at the same height (within 1 pixel) are one row.
+  3. Inside a row, the boxes themselves must also start within 1 pixel of each other.
+  - In your bug, the three wrappers started together, but the salary box was 27 pixels lower because its label took two lines. So the check failed.
+- **Why the reviewer is a separate agent:** an agent that only gets the code, the briefing and the criteria, and never hears what we think, judges with fresh eyes. It can't simply agree with us. It found one real gap (B3) that our own tests had missed.
+- **"Pure function", with an example:** a function that uses only what it receives and changes nothing outside itself. `getSlaStatus(ticket, now)` gets the time as a parameter instead of reading the clock, so the same ticket and time always give the same answer.
+- **"Edge case", with an example:** an unusual input at the limits. `findCandidateByEmail(candidates, "")` with an empty email returns "nothing found" (`null`) instead of crashing or returning a random candidate.
+
+**Check your understanding**
+1. *Why did we break the code on purpose after changing the gates?* To prove each gate fails when the problem is there; a gate that never fails proves nothing.
+2. *Two fields' wrappers start at the same height, but one box is 27 pixels lower. Does criterion 9 pass?* No: same row, boxes not level, so it fails.
+3. *Why doesn't `getSlaStatus` call `new Date()` itself?* Then its answer would change every second, and tests could not give the same result every day; passing `now` keeps it pure.
+
+**Result**
+- 208 of 208 domain tests pass (21 new); 238 of 238 in `pnpm test`.
+- Type check, lint and build finish without errors.
+- Security gate: 8 PASS (the website and the test page). Accessibility gate: 95 PASS, 0 FAIL, on the 4 website pages and the test page.
+- Reviews:
+  - code review: 9 findings (4 fixed, 3 for you, 2 recorded);
+  - security review: no findings;
+  - independent reviewer: 15 of 16 PASS, with B3 needing changes.
+- The evaluation table: every row now has a result; B3 is "Not met" until you decide on M3-78.
+
+**Problems found and fixed**
+- M3-28: the gates now cover `src/` and the test page.
+- M3-67: now caught automatically (criterion 9).
+- M3-68: the new check first printed the form's name as `<Node>`, because a field called `id` hides the form's own id; fixed.
+- M3-69: the purity test confused a parameter named `process` with Node's global `process`; fixed.
+- M3-72 to M3-75: four small fixes on the test page and the gate.
+
+**What I learned**
+- A check must be watched failing before it can be trusted.
+- An independent reviewer finds what the author's own tests assume away (here: the score trusts that data was validated first).
+- Small DOM details matter: a form field named `id` changes what `form.id` means.
+
+**How to check it yourself**
+- Run `bash .agents/skills/security-gate/check.sh 3`: every line PASS, then "security-gate passed".
+- Run `bash .agents/skills/a11y-gate/check.sh 3`: it takes a few minutes; look for the `[9]` lines and "a11y-gate passed".
+- Open `docs/milestone-3/security.md` and `accessibility.md`.
+
+**Decisions or open questions (needs the developer)**
+- M3-70: a skill listed as both required and preferred scores twice. Remove it from the preferred list when counting, or reject such vacancies?
+- M3-76: `isValidEmail` accepts "ana@mail.com." and "ana@mail..com". Make decision 7 stricter, or keep the briefing's "very basic" check?
+- M3-78 (B3): the score gives 20 experience points to an unreadable (NaN) experience, and counts a repeated required skill twice. Guard the score itself, or keep "validate first" as the rule?
+- Next: S10, documentation and the devcontainer.
+
+**Commit:** `[M3-S09][E8][E10][E11][E12][E16][E17][E18] chore(quality): extend the gates to the domain code and test page and re-check every criterion`
+

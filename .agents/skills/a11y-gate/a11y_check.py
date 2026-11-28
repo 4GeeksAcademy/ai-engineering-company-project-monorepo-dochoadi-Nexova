@@ -8,6 +8,10 @@ Examples:
   python3 a11y_check.py --base http://127.0.0.1:8099 --out docs/milestone-2/a11y \
       --pages index.html application.html es/index.html es/application.html
   python3 a11y_check.py --base http://localhost:3000 --pages / --axe-only
+  python3 a11y_check.py --base http://127.0.0.1:8099 --out docs/milestone-3/a11y/test-page \
+      --pages index.html --label test-page
+
+Criterion 9 (since M3-S09): form fields in the same row start at the same height at 1280 px.
 """
 
 import argparse
@@ -80,6 +84,9 @@ TABBABLES_JS = """
 }
 """
 
+# Native date and time inputs take one Tab per part (month, day, year, hour, minute) in Chromium.
+MULTI_PART_TYPES = ("date", "time", "datetime-local", "month", "week")
+
 ACTIVE_JS = """
 () => {
   let el = document.activeElement;
@@ -92,7 +99,7 @@ ACTIVE_JS = """
   const outline = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0;
   const shadow = cs.boxShadow && cs.boxShadow !== 'none';
   const label = (document.activeElement.textContent || document.activeElement.name || document.activeElement.tagName).trim().slice(0, 40);
-  return { idx: el.getAttribute('data-a11y-idx'), visible: outline || shadow, label };
+  return { idx: el.getAttribute('data-a11y-idx'), visible: outline || shadow, label, type: document.activeElement.type || '' };
 }
 """
 
@@ -137,6 +144,13 @@ def check_keyboard(page, where):
     for expected in range(total):
         page.keyboard.press("Tab")
         active = page.evaluate(ACTIVE_JS)
+        # Extra Tabs inside the previous native date/time input (its parts) are not new stops.
+        extra = 0
+        while (active is not None and expected > 0 and active["idx"] == str(expected - 1)
+               and active["type"] in MULTI_PART_TYPES and extra < 10):
+            extra += 1
+            page.keyboard.press("Tab")
+            active = page.evaluate(ACTIVE_JS)
         if active is None or active["idx"] != str(expected):
             got = "body" if active is None else f"#{active['idx']} {active['label']!r}"
             problems.append(f"step {expected + 1}: expected element #{expected}, got {got}")
@@ -144,6 +158,55 @@ def check_keyboard(page, where):
         if not active["visible"]:
             problems.append(f"no visible focus style on #{expected} {active['label']!r}")
     report("FAIL" if problems else "PASS", 5, where, desc, "; ".join(problems[:3]))
+
+
+ALIGNMENT_JS = """
+() => {
+  const skip = new Set(['hidden', 'checkbox', 'radio', 'submit', 'button', 'reset', 'image']);
+  const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const isLayout = el => /^(inline-)?(grid|flex)$/.test(getComputedStyle(el).display);
+  return [...document.querySelectorAll('form')].map((form, f) => {
+    const fields = [...form.querySelectorAll('input, select, textarea')]
+      .filter(el => visible(el) && !skip.has(el.type))
+      .map(el => {
+        // The field wrapper: the closest ancestor that is a direct child of a grid or flex container.
+        let wrapper = el.parentElement;
+        while (wrapper && wrapper.parentElement && wrapper !== form && !isLayout(wrapper.parentElement)) wrapper = wrapper.parentElement;
+        return {
+          name: el.getAttribute('id') || el.getAttribute('name') || el.tagName.toLowerCase(),
+          wrapperTop: wrapper ? wrapper.getBoundingClientRect().top : el.getBoundingClientRect().top,
+          top: el.getBoundingClientRect().top,
+        };
+      });
+    // getAttribute, not form.id: a field named "id" would shadow the form's id property.
+    return { form: form.getAttribute('id') || `form ${f + 1}`, fields };
+  });
+}
+"""
+
+
+def check_alignment(page, where):
+    """Criterion 9: inside each form, fields whose wrappers start at the same height (±1 px) are one row,
+    and the controls of a row must start at the same height (±1 px)."""
+    forms = page.evaluate(ALIGNMENT_JS)
+    rows, problems = 0, []
+    for form in forms:
+        groups = []
+        for field in sorted(form["fields"], key=lambda f: f["wrapperTop"]):
+            if groups and abs(field["wrapperTop"] - groups[-1][0]["wrapperTop"]) <= 1:
+                groups[-1].append(field)
+            else:
+                groups.append([field])
+        for group in groups:
+            if len(group) < 2:
+                continue
+            rows += 1
+            tops = [f["top"] for f in group]
+            if max(tops) - min(tops) > 1:
+                detail = ", ".join(f"{f['name']} {round(f['top'], 1)}" for f in group)
+                problems.append(f"{form['form']}: {detail}")
+    desc = f"form fields in the same row start at the same height ({rows} rows of 2+ fields)"
+    report("FAIL" if problems else "PASS", 9, where, desc, "; ".join(problems))
 
 
 def run_axe(page, axe, where):
@@ -163,6 +226,7 @@ def main():
     parser.add_argument("--pages", nargs="+", required=True, help="page paths relative to --base")
     parser.add_argument("--out", help="folder for the forced-colors screenshots")
     parser.add_argument("--axe-only", action="store_true", help="run only criterion 1 (axe)")
+    parser.add_argument("--label", default="", help="prefix for the output lines and screenshots (e.g. test-page)")
     args = parser.parse_args()
 
     base = args.base.rstrip("/")
@@ -175,8 +239,9 @@ def main():
         browser = pw.chromium.launch()
         for page_path in args.pages:
             url = f"{base}/{page_path.lstrip('/')}"
+            name = f"{args.label}/{page_path}" if args.label else page_path
             for width in WIDTHS:
-                where = f"{page_path} @{width}px"
+                where = f"{name} @{width}px"
                 context = browser.new_context(viewport={"width": width, "height": HEIGHT})
                 page = context.new_page()
                 response = page.goto(url, wait_until="networkidle")
@@ -188,6 +253,8 @@ def main():
                 if not args.axe_only:
                     check_structure(page, where, page_path)
                     check_keyboard(page, where)
+                    if width == 1280:
+                        check_alignment(page, where)
                 context.close()
 
             if args.axe_only:
@@ -197,7 +264,7 @@ def main():
             page = context.new_page()
             page.goto(url, wait_until="networkidle")
             sizes = page.evaluate("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]")
-            report("FAIL" if sizes[0] > sizes[1] else "PASS", 6, f"{page_path} @{REFLOW_WIDTH}px",
+            report("FAIL" if sizes[0] > sizes[1] else "PASS", 6, f"{name} @{REFLOW_WIDTH}px",
                    "reflow: no horizontal scroll at 320px", f"scrollWidth {sizes[0]} > clientWidth {sizes[1]}" if sizes[0] > sizes[1] else "")
             context.close()
 
@@ -208,7 +275,7 @@ def main():
             running = page.evaluate("""() => document.getAnimations()
                 .filter(a => a.playState === 'running' && a.constructor.name === 'CSSAnimation')
                 .map(a => a.animationName)""")
-            report("FAIL" if running else "PASS", 7, f"{page_path} reduced-motion",
+            report("FAIL" if running else "PASS", 7, f"{name} reduced-motion",
                    "prefers-reduced-motion: reduce leaves no running CSS animations", ", ".join(running))
             context.close()
 
@@ -218,9 +285,9 @@ def main():
             if out:
                 shot = out / f"{slug(page_path)}-forced-colors.png"
                 page.screenshot(path=str(shot), full_page=True)
-                report("PASS", 8, f"{page_path} forced-colors", "forced-colors screenshot saved for manual review", str(shot))
+                report("PASS", 8, f"{name} forced-colors", "forced-colors screenshot saved for manual review", str(shot))
             else:
-                report("SKIP", 8, f"{page_path} forced-colors", "forced-colors screenshot", "no --out folder given")
+                report("SKIP", 8, f"{name} forced-colors", "forced-colors screenshot", "no --out folder given")
             context.close()
         browser.close()
 

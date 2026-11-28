@@ -39,6 +39,9 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CODE-01 | Move the domain utilities into a `packages/` library | A UI or service will need to import them | A: keep them in `src/` / B: a workspace package | M | Med | M3, S01, `.agents/rules/monorepo-structure.md` | Open |
 | CODE-02 | Error codes next to the messages | Messages are English text; a Spanish UI or the API would have to match on text to translate or react to them | A: `{ code: "email-invalid", message }` per error / B: keep text and translate in the UI | S | Med | M3-S07, validations review (`ValidationResult.errors: string[]`) | Open |
+| CODE-03 | One shared `normalizeSkill` helper | It is written twice (`collections.ts`, `transformations.ts`); two copies can drift | A: export it from `levels.ts` or a small `skills.ts` (then the demo must use it too) / B: keep both | S | Low | M3-S09, independent review | Open |
+| CODE-04 | Split `transformations.ts` | It holds scoring, recruitment reports and support KPIs (about 290 lines) | A: `scoring.ts`, `reports.ts`, `support.ts` re-exported from `transformations.ts` (the briefing names that file) / B: keep one file | M | Low | M3-S09, independent review | Open |
+| CODE-05 | Read-only company data in `packages/shared` | `supportSla` is a plain object; `SLA_HOURS` reads it once, but nothing stops a change at run time | A: `as const` or `Object.freeze` on the shared data (a `packages/shared` change) / B: keep it | S | Low | M3-S09, independent review | Open |
 
 ## HTML
 
@@ -124,6 +127,7 @@
 | DATA-29 | Phone format check | `phone must not be empty` accepts any text, such as "abc"; calls and messages to candidates need a real number | A: an international format check (`+` and 8–15 digits) / B: keep "not empty" and let the consultant check | S | Med | M3-S07, validations review (`validateCandidate` rule 6) | Open |
 | DATA-30 | Run the duplicate check on validation | DATA-20 proposes duplicate detection; the natural moment is when a candidate is validated before entering the pool | A: a `validateCandidateAgainstPool(candidate, pool)` that adds a duplicate warning / B: a separate report | S | Med | M3-S07, validations review; related to DATA-20 | Open |
 | DATA-31 | Validators for the other extensions | `ClientVacancy` (consultant role, client exists), `RankingDecision` (ranks ≥ 1, reason when Overridden) and `KnowledgeBaseArticle` (title, solution, client) have no validator yet | A: one validator each, same style / B: validate them in the future API only | M | Med | M3-S07, validations review (decision 9 lists only processes, tickets and clients) | Open |
+| DATA-32 | Ignore blank entries in `filterCandidatesBySkills` | `["React", ""]` returns no candidate, because an empty required skill can never match; the test page strips blanks before calling | A: drop blank required skills inside the function (a behaviour change) / B: keep it and document that callers strip blanks | S | Low | M3-S09, independent review | Open |
 
 ## Testing
 
@@ -135,6 +139,7 @@
 | TEST-04 | One shared helper for frozen test inputs | `search.test.ts` keeps its own `deepFrozen`, while S04 added `src/tests/helpers/frozen.ts`; two copies can drift | A: import the helper in `search.test.ts` / B: keep both | S | Low | M3-S04, `src/tests/helpers/frozen.ts` | Open |
 | TEST-05 | Make the "all tickets" sample tell the filtered and unfiltered L1 rates apart | With the resolved-only filter removed, all 4 sample tickets still give 50 % (2 L1 of 4), so only the per-client tests caught the mistake | A: one more resolved L2 ticket in the test data / B: keep relying on the per-client tests | S | Low | M3-S06, deliberate-mistake check (c) in `docs/milestone-3/verification.md` | Open |
 | TEST-06 | Test the page in a real browser on every run | S08 checked the page with a throwaway Playwright script; nothing repeats it, and `page.test.ts` only reads the files | A: extend `a11y-gate` to the page (planned in S09) plus a small committed smoke test / B: manual checks per milestone | M | Med | M3-S08, test page | Open |
+| TEST-07 | Automatic form-row alignment check | The misaligned salary field (M3-67) was found only by eye in the developer's review | A: a gate criterion run on every page / B: manual checks | S | Med | M3-S08 developer review (M3-67) | Done (M3-S09): `a11y-gate` criterion 9, on the site pages and the test page |
 
 ## DevOps and Codespaces
 

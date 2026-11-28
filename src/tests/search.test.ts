@@ -146,3 +146,14 @@ test("no search function changes its input (frozen inputs, compared before and a
   assert.deepEqual(sampleCandidates, candidatesBefore);
   assert.deepEqual(twoClients, articlesBefore);
 });
+
+// --- Invalid values (S09 edge-case table) ------------------------------------
+
+test("findCandidateByEmail with an empty or blank email returns null", () => {
+  assert.equal(findCandidateByEmail(sampleCandidates, ""), null);
+  assert.equal(findCandidateByEmail(sampleCandidates, "   "), null);
+});
+
+test("binary search with a NaN target returns -1 and stops", () => {
+  assert.equal(binarySearchCandidateBySalary(bySalary, Number.NaN), -1);
+});

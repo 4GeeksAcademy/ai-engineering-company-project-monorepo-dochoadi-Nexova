@@ -166,7 +166,7 @@ function setUpCandidates(): void {
   onSubmit(byId("search-form", HTMLFormElement), () => {
     const byIdResult = findCandidateById(ALL_CANDIDATES, idInput.value.trim());
     const byEmailResult = findCandidateByEmail(ALL_CANDIDATES, emailInput.value);
-    // Binary search needs a list sorted by expected salary, ascending.
+    // Binary search needs a list sorted by expected salary, ascending; it uses the 3 briefing candidates (valid salaries only).
     const sorted = sortCandidatesBySalary(sampleCandidates, "asc");
     const target = Number(salaryInput.value);
     const index = binarySearchCandidateBySalary(sorted, target);
@@ -176,7 +176,7 @@ function setUpCandidates(): void {
         ["By id (linear search)", byIdResult === null ? "Not found" : `${byIdResult.fullName} (${byIdResult.id})`],
         ["By email (linear, ignores capitals)", byEmailResult === null ? "Not found" : `${byEmailResult.fullName} (${byEmailResult.email})`],
         [
-          `Salary ${target} in [${sorted.map((candidate) => candidate.expectedSalary).join(", ")}]`,
+          `Salary ${target} in the briefing candidates' sorted salaries [${sorted.map((candidate) => candidate.expectedSalary).join(", ")}]`,
           index === -1 ? "Index -1 (not found)" : `Index ${index}: ${sorted[index]?.fullName ?? ""}`,
         ],
       ]),
@@ -224,7 +224,7 @@ function setUpRanking(): void {
     render(
       results,
       heading(`Ranking (${ranking.length} shown)`),
-      ranking.length > 0 ? list : el("p", "", "No candidate scores 90 or more."),
+      ranking.length > 0 ? list : el("p", "", highOnly.checked ? "No candidate scores 90 or more." : "No valid candidate to rank."),
       heading("Manual review (not scored)"),
       invalid.length > 0 ? review : el("p", "", "None."),
     );
@@ -265,7 +265,8 @@ function setUpSupport(): void {
   onSubmit(byId("support-form", HTMLFormElement), () => {
     const clientId = clientSelect.value;
     // The input has no time zone; it is read as UTC, so the result does not depend on the viewer's clock.
-    const reportTime = new Date(`${timeInput.value}:00Z`);
+    const withSeconds = timeInput.value.length === 16 ? `${timeInput.value}:00` : timeInput.value;
+    const reportTime = new Date(`${withSeconds}Z`);
     const vacancyIds = sampleClientVacancies.filter((vacancy) => vacancy.clientId === clientId).map((vacancy) => vacancy.id);
     const decisions = sampleRankingDecisions.filter((decision) => vacancyIds.includes(decision.vacancyId));
     const tickets = filterTicketsByClient(sampleSupportTickets, clientId);

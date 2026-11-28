@@ -186,4 +186,12 @@ Note: `salaryRangeMax` 0 always breaks rule 6 too (or rule 4 when the minimum is
 
 ## Not decided yet (found in S01; decide before the step that needs it)
 
-The three S05 questions were decided on 2026-11-27 (decision 13A–C); the missing must-have warning and the `findTopSkills` spelling were decided in the S05 review (13E, 13G). Decision 14 was approved with the S06 commit, decision 15 with the S07 prompt and decision 16 with the S08 prompt. Nothing is open now.
+The three S05 questions were decided on 2026-11-27 (decision 13A–C); the missing must-have warning and the `findTopSkills` spelling were decided in the S05 review (13E, 13G). Decision 14 was approved with the S06 commit, decision 15 with the S07 prompt and decision 16 with the S08 prompt.
+
+Open since the S09 reviews (needs the developer; see the issues log):
+
+| Question | Needed by |
+| --- | --- |
+| M3-70: a skill listed as both required and preferred scores twice. Leave the required skills out when counting preferred points, or reject the overlap in `validateVacancy`? | Decision review |
+| M3-76: `isValidEmail` accepts a domain with a trailing dot or two dots in a row. Make decision 7 stricter, or keep the briefing's "very basic" check? | Decision review |
+| M3-78: the score does not defend against invalid data (NaN experience gets 20 points; repeated required skills count separately). Guard the score itself, or keep "validate before scoring" (decision 15C) as the rule? B3 stays Not met until decided | Decision review |

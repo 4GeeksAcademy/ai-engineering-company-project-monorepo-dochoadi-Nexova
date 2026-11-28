@@ -809,3 +809,152 @@ Search, filters and sorting (briefing sample):
 - S00 finding 2: S07's commit `08c0590` is recorded above.
 - M3-67 (found in the developer's review): the "Expected salary (USD, binary search)" label wrapped to two lines, so its input sat lower than "Candidate id" and "Email". The label is now "Expected salary (USD)" and "Uses binary search on the salaries sorted from low to high" is a hint below the input (`aria-describedby="search-salary-hint"`). Every field of the candidate, search and support forms is a subgrid (`grid grid-rows-subgrid row-span-2/3`), with hints below the inputs: the tallest label in a row sets the label height for all, so the inputs in a row always start at the same height. Re-check (throwaway Playwright script): input `top` equal in every row at 1280, 1024 and 768 px (1280 px: skills/seniority 550.13, sort/order 781.69, id/email/salary 1668.64, top skills 3349.17, client/time/keyword 3879.86; at 768 px "Knowledge-base keyword" wraps and all three support labels become 54 px tall, inputs still equal at 4143.52); axe 0 violations at 1280 and 320 px; 0 px overflow at 320 px; 0 console errors and failed requests; the three screenshots retaken.
 
+### Commit
+
+- `061cbed` `[M3-S08] feat(test-page): add Tailwind test page for the domain functions and finish the demo` (recorded in S09; includes the M3-67 alignment fix).
+
+## S09 — Quality gates and full re-check (2026-11-28)
+
+### Delivered
+
+- **The gates extended (authorised by the S09 prompt; only additions):**
+  - `security-gate`: criterion 5 also builds and serves `dist-page/` (and checks `/src/page.ts` and `/tsconfig.json`); criterion 6 also scans `src/page.ts` and `src/utils/*.ts`; criterion 7 also checks `src/index.html`.
+  - `a11y-gate`: also builds and serves `dist-page/` and runs every criterion on the test page (`--label test-page`, output in `docs/milestone-3/a11y/test-page/`); new criterion 9 (form fields in a row start at the same height at 1280 px); criterion 5 tolerates the extra Tabs inside a native date/time input; the test page still runs when no site page exists (M3-75).
+  - Diff size (`git diff --numstat`): `security-gate/check.sh` +50 −37 (criterion 5 moved into a function used twice), `security-gate/SKILL.md` +8 −5, `a11y-gate/check.sh` +46 −17, `a11y-gate/a11y_check.py` +73 −6, `a11y-gate/SKILL.md` +7 −5. The full diffs are in the review patch.
+- **Reviews:** `/code-review` (9 findings), `/security-review` (no findings) and an independent `general-purpose` reviewer on 16 criteria.
+- **Small fixes from the reviews:** M3-72, M3-73 and M3-74 in `src/page.ts`; M3-75 in `a11y-gate/check.sh`.
+- **Tests (only additions):**
+  - `src/tests/quality.test.ts`: 16 tests (no current time, randomness, `console` or Node `process`; no top-level `let`/`var`; explicit return types; the 5 utility files);
+  - 4 edge-case tests in `search.test.ts`, `transformations.test.ts` and `reports.test.ts`.
+- **Records:** the evaluation matrix re-checked (every row has a result); `docs/milestone-3/security.md` and `accessibility.md`.
+
+### Commands
+
+```bash
+npx tsc --noEmit; pnpm test:domain; pnpm demo
+pnpm lint; pnpm typecheck; pnpm build; pnpm test
+bash .agents/skills/security-gate/check.sh 3
+bash .agents/skills/a11y-gate/check.sh 3
+git diff --stat HEAD -- pnpm-lock.yaml package.json tsconfig.json tsconfig.page.json .devcontainer src/types src/data index.html application.html es validation.js motion.js tailwind.css
+git diff HEAD -- src/tests | grep -cE "^-[^-]"
+bash .agents/skills/update-memory-bank/check.sh
+```
+
+### Expected
+
+- Every check exits 0.
+- The a11y gate lists the 4 site pages and the test page, with criterion 9.
+- No change to the lockfile, `package.json`, the tsconfigs, `.devcontainer/`, the types, the sample data or the site files.
+- `src/tests` only gains lines; `styles.css` unchanged.
+
+### Result
+
+- `npx tsc --noEmit` exit 0; `pnpm test:domain` 208 tests, 208 pass, 0 fail (21 new: 16 quality, 4 edge cases, 1 more no-any file); `pnpm demo`, `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` exit 0; `pnpm test` runs 238 tests: 15 package, 15 site, 208 domain.
+- `security-gate`: 8 PASS lines (criterion 5 once for the site, once for the test page), exit 0 (`security.md`).
+- `a11y-gate`: 95 PASS, 0 FAIL, 0 SKIP (4 site pages and the test page, 19 checks each), exit 0; criterion 9: 2 rows on each site form page, 4 on the test page (`accessibility.md`).
+- `src/tests`: 0 removed lines; the protected files unchanged; `styles.css` unchanged.
+- Deliberate mistakes:
+
+  | Mistake | Gate or test | Result |
+  | --- | --- | --- |
+  | `innerHTML` added to `src/page.ts` | `security-gate` | `FAIL [6] … src/page.ts:89`, exit 1 |
+  | CSP meta removed from `src/index.html` | `security-gate` | `FAIL [7] … src/index.html: no CSP meta`, exit 1 |
+  | The M3-67 bug rebuilt (plain `<div>`s, long salary label) | `a11y-gate` | `FAIL [9] test-page/index.html @1280px … search-form: search-id -1809.4, search-email -1809.4, search-salary -1782.2`, exit 1 |
+  | `process.env.HOME` in `src/utils/search.ts` | `quality.test.ts` | fails "src/utils/search.ts: no current time, randomness, console or process" |
+  | Return type removed from `findCandidateById` | `quality.test.ts` | fails "… every exported function has an explicit return type" |
+  | A top-level `let` in `search.ts` | `quality.test.ts` | fails "… no top-level let or var, no export let (no shared mutable state)" |
+  | Restored | all | both gates exit 0; 208 of 208 domain tests pass |
+
+- Report times on the test page (M3-74): `2026-11-05T10:00` → `10:00:00.000Z`, `2026-11-05T10:00:30` → `10:00:30.000Z`, `2026-11-05T10:00:30.5` → `10:00:30.500Z`.
+
+### `/code-review` (main...HEAD, medium)
+
+| # | Finding | File:line | Outcome | Why |
+| --- | --- | --- | --- | --- |
+| 1 | A skill in both the required and preferred lists scores twice | `src/utils/transformations.ts:47` | Needs the developer (M3-70) | Changes the score or the vacancy validation |
+| 2 | The working tree edits the protected gate scripts | `.agents/skills/a11y-gate/a11y_check.py:147` | No change (M3-71) | Explicitly authorised by the S09 prompt; only coverage added |
+| 3 | "No candidate scores 90 or more." shown with the filter off | `src/page.ts:227` | Fixed (M3-72) | Small, local text fix |
+| 4 | Binary search covers fewer candidates than the other searches | `src/page.ts:170` | Fixed (M3-73) | The row now names the list it searches |
+| 5 | A report time with seconds becomes an invalid date | `src/page.ts:268` | Fixed (M3-74) | Small, local parsing fix |
+| 6 | `a11y-gate` exits before the test page when no site page exists | `.agents/skills/a11y-gate/check.sh:44` | Fixed (M3-75) | Adds coverage; authorised |
+| 7 | `isValidEmail` accepts trailing or double dots | `src/utils/validations.ts:41` | Needs the developer (M3-76) | Changes decision 7 |
+| 8 | The S02 commit `093ce54` has a `Co-Authored-By` trailer | (history) | No change (M3-62) | Already recorded; history is never rewritten |
+| 9 | The M3-S00 and M3-S01 commits have no `(<scope>)` | (history) | Accepted (M3-77) | History is never rewritten |
+
+### `/security-review`
+
+No findings (details in `security.md`).
+
+### Independent reviewer (a separate `general-purpose` agent, given only the repo, the briefing, `decisions.md` and the criteria)
+
+| Criterion | Verdict | Evidence (summary) |
+| --- | --- | --- |
+| E10 | PASS | One file per responsibility; `normalizeSkill` defined twice (CODE-03) |
+| E11 | PASS | The score split into one helper per part; small validation predicates |
+| E12 | PASS | camelCase functions, PascalCase types, UPPER_SNAKE constants |
+| E16 | PASS | No module-level `let`/`var`; time passed as `now`; `findTopSkills` changes only Maps it creates |
+| E17 | PASS | `?? null` when not found; -1 on empty; 0 for empty averages; `topN <= 0` → `[]`; every key in the counts |
+| E18 | PASS | No `any`; `const` throughout; explicit return types |
+| D8 | PASS | Every parameter and return type annotated |
+| D9 | PASS | Same as E11 |
+| B1 | PASS | Interfaces match the briefing field for field |
+| B2 | PASS | Rules match the briefing; sample values match decision 12; 204 tests passed at the time |
+| B3 | **CHANGES** | `scoreExperience` gives 20 points for a NaN experience; repeated required skills count separately; the functions rely on validation before scoring (M3-78, needs the developer) |
+| B4 | PASS | Every briefing rule enforced, NaN and Infinity rejected, all errors collected; `isValidEmail` accepts `a@b..c` and `x@b.c.` (M3-76) |
+| B5 | PASS | Same as E10; `transformations.ts` is the largest file (CODE-04) |
+| B6 | PASS | Same as E12 |
+| B7 | PASS | Sorts copy first; frozen-input tests |
+| B8 | PASS | Same as E16 |
+
+Other observations, recorded in the backlog: the duplicated `normalizeSkill` (CODE-03), blank entries in `filterCandidatesBySkills` (DATA-32), the mutable `supportSla` object (CODE-05), the inline briefing result shapes (kept: they are the briefing's signatures), and Carolina's 100 while missing React (decided in 13E: the warning shows it).
+
+### Edge cases per exported function
+
+| File | Function | Empty input | Not found | Invalid value |
+| --- | --- | --- | --- | --- |
+| `levels.ts` | `compareEnglishLevel` | n/a: two levels | n/a | n/a: union-typed input, checked by `tsc` |
+| `levels.ts` | `seniorityDistance` | n/a: two levels | n/a | n/a: union-typed input, checked by `tsc` |
+| `search.ts` | `findCandidateById` | findCandidateById returns null on an empty list | findCandidateById returns null when the id is not found | n/a: any id is a valid search |
+| `search.ts` | `findCandidateByEmail` | findCandidateByEmail returns null when not found or the list is empty | same test | findCandidateByEmail with an empty or blank email returns null (S09) |
+| `search.ts` | `binarySearchCandidateBySalary` | binary search returns -1 on an empty list | binary search returns -1 for a missing salary, below and above every salary | binary search with a NaN target returns -1 and stops (S09) |
+| `search.ts` | `searchKnowledgeBase` | searchKnowledgeBase returns [] for a blank keyword, an unknown client or no match | same test (unknown client, no match) | same test (blank keyword) |
+| `collections.ts` | `filterCandidatesBySkills` | every function returns [] for an empty input list | filterCandidatesBySkills returns [] when nobody has the skill | n/a: blank required skills are stripped by callers (DATA-32) |
+| `collections.ts` | `filterCandidatesBySeniority` | every function returns [] for an empty input list | filterCandidatesBySeniority keeps the exact level only (Lead → []) | n/a: union-typed input, checked by `tsc` |
+| `collections.ts` | `filterCandidatesByAvailability` | every function returns [] for an empty input list | filterCandidatesByAvailability matches any of the given statuses (Not available → []) | same test (empty status list → []) |
+| `collections.ts` | `sortCandidatesBySalary` | every function returns [] for an empty input list | n/a: a sort finds nothing | n/a: data is validated before it is scored (decision 15C) |
+| `collections.ts` | `sortCandidatesByExperience` | every function returns [] for an empty input list | n/a: a sort finds nothing | n/a: data is validated before it is scored (decision 15C) |
+| `collections.ts` | `sortCandidatesByFields` | every function returns [] for an empty input list | n/a: a sort finds nothing | sortCandidatesByFields with no criteria keeps the original order in a new array |
+| `collections.ts` | `filterTicketsByClient` | every function returns [] for an empty input list | filterTicketsByClient never returns another client's ticket (CL-999 → []) | n/a: any id is a valid filter |
+| `collections.ts` | `filterTicketsByStatus` | every function returns [] for an empty input list | n/a | filterTicketsByStatus with one and with two statuses (empty list → []) |
+| `collections.ts` | `sortTicketsByAge` | every function returns [] for an empty input list | n/a: a sort finds nothing | n/a: dates validated by `validateSupportTicket` |
+| `transformations.ts` | `getCandidateScoreBreakdown` | skills: a vacancy with no required skills gives 0 and vacancy-has-no-required-skills | missing skills: below 50 % gives … (no skill found) | n/a: data is validated before it is scored (decision 15C); M3-78 (needs the developer) |
+| `transformations.ts` | `calculateCandidateScore` | same as the breakdown | same as the breakdown | n/a: data is validated before it is scored (decision 15C); M3-78 |
+| `transformations.ts` | `rankCandidatesForVacancy` | ranking returns a new list of { candidate, score } and never changes its input ([] → []) | n/a | n/a: data is validated before it is scored (decision 15C) |
+| `transformations.ts` | `groupCandidatesBySeniority` | groupCandidatesBySeniority on an empty list gives 5 empty lists | n/a: every level is a key | n/a: union-typed input, checked by `tsc` |
+| `transformations.ts` | `isHighMatch` | n/a: one number | n/a | isHighMatch: NaN is not a high match (S09) |
+| `transformations.ts` | `countCandidatesByStatus` | empty inputs: every average and rate is 0, and both counts have every key at 0 | n/a: every status is a key | n/a: union-typed input, checked by `tsc` |
+| `transformations.ts` | `calculateAverageSalary` | same empty-inputs test (0) | n/a | n/a: data is validated before it is scored (decision 15C) |
+| `transformations.ts` | `findTopSkills` | same empty-inputs test ([]) | n/a | findTopSkills: topN 0 or negative gives []; findTopSkills does not count a skill that is only spaces (S09) |
+| `transformations.ts` | `calculateVacancyFillRate` | same empty-inputs test (0) | no hired process or no resolved ticket gives 0, not an error | n/a: union-typed input, checked by `tsc` |
+| `transformations.ts` | `countProcessesByStage` | same empty-inputs test (every stage 0) | n/a: every stage is a key | n/a: union-typed input, checked by `tsc` |
+| `transformations.ts` | `calculateAverageTimeToHire` | same empty-inputs test (0) | no hired process or no resolved ticket gives 0, not an error | n/a: dates validated by `validateSelectionProcess` |
+| `transformations.ts` | `getSlaStatus` | n/a: one ticket | n/a | SLA: a now before createdAt counts as 0 h (On time); an invalid `now` is guarded by the page |
+| `transformations.ts` | `calculateL1ResolutionRate` | same empty-inputs test (0) | no hired process or no resolved ticket gives 0, not an error | n/a: union-typed input, checked by `tsc` |
+| `transformations.ts` | `calculateAverageResolutionHours` | same empty-inputs test (0) | same test (only open tickets → 0) | n/a: dates validated by `validateSupportTicket` |
+| `transformations.ts` | `calculateOverrideRate` | same empty-inputs test (0) | n/a | n/a: union-typed input, checked by `tsc` |
+| `validations.ts` | `isValidEmail` | isValidEmail: … and the empty string are invalid | n/a | same test (7 invalid forms); M3-76 for trailing or double dots |
+| `validations.ts` | `validateCandidate` | edge: a skills list of only spaces fails; a phone of only spaces fails | n/a | edge: NaN experience, Infinity salary and an invalid date give their error and never throw |
+| `validations.ts` | `validateVacancy` | vacancy rule 1: requiredSkills must contain at least 1 skill | n/a | edge: NaN experience, Infinity salary … (Infinity salary) |
+| `validations.ts` | `validateSelectionProcess` | process rule 1–3 (empty ids) | n/a | process rule 5 and 6 (invalid dates); same edge test |
+| `validations.ts` | `validateClientCompany` | client rule 1, 2 and 4 (empty name, taxId, services) | n/a | client rule 3 (invalid email) |
+| `validations.ts` | `validateSupportTicket` | ticket rule 1 (empty clientId) | n/a | ticket rule 2 (invalid date), 3–6 |
+
+### Problems found and fixed
+
+- M3-28: fixed (the gates cover `src/` and the test page).
+- M3-67: now has an automatic check (`a11y-gate` criterion 9).
+- M3-68: the criterion 9 output named the form `<Node>`; fixed.
+- M3-69: the purity test flagged a parameter named `process`; fixed.
+- M3-72 to M3-75: the four small review fixes.
+- Needs the developer: M3-70, M3-76, M3-78. Accepted: M3-71, M3-77.
+

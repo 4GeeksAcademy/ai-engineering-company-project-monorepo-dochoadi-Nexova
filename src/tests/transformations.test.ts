@@ -265,3 +265,9 @@ test("isHighMatch: 89 false, 90 true, 100 true", () => {
   assert.equal(isHighMatch(90), true);
   assert.equal(isHighMatch(100), true);
 });
+
+// --- Invalid values (S09 edge-case table) ------------------------------------
+
+test("isHighMatch: NaN is not a high match", () => {
+  assert.equal(isHighMatch(Number.NaN), false);
+});
