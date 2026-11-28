@@ -17,6 +17,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FE-01 | A "Candidates" view in the backoffice that uses the domain functions | Consultants will use the logic through a UI "we'll build later" | A: import the domain code as a package / B: call it through the API | M | High | M2, S05, `memory-bank/systemPatterns.md` pattern 20; M3 `BRIEFING.md` | Open |
 | FE-02 | Decide the future of the two public landings | The Milestone 1 Next.js landing and the Milestone 2 static site present the same company twice | A: keep the prototype / B: retire it or serve one site | M | Med | M2, S01, `memory-bank/activeContext.md` (root location) | Open |
+| FE-03 | A bundler for browser code | `tsc` emits one file per module (11 requests), and a future UI may need npm packages in the browser | A: esbuild or Vite when a real UI arrives / B: keep `tsc` while the page stays an internal tool | M | Low | M3-S08, test page | Open |
+| FE-04 | A shared UI package for the brand components | The test page repeats the Milestone 2 field, button and focus classes by hand | A: a `packages/ui` with the class sets (or components) / B: keep copying from the site | M | Med | M3-S08, test page | Open |
 
 ## Visual design
 
@@ -58,6 +60,7 @@
 | ID | Improvement | Why it matters | Options to compare (A / B) | Effort (S/M/L) | Impact (Low/Med/High) | Source (milestone, step, file) | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CSS-01 | Guarantee that the committed `styles.css` matches its source | It is generated, and committing it relies on remembering to build first | A: a check that rebuilds and compares / B: stop committing the generated file | S | Med | M2, S03, root `README.md` (Rebuild the CSS) | Open |
+| CSS-02 | A page-only Tailwind entry | `src/page.css` imports the root `tailwind.css`, which also scans the Milestone 2 pages, so `page.css` (42 KB) carries the site's classes too | A: a shared theme file imported by both, with each entry scanning only its own pages / B: keep one theme file | S | Low | M3-S08, test page | Open |
 
 ## Security
 
@@ -131,6 +134,7 @@
 | TEST-03 | Guard against an endless loop in binary search | A deliberate `high = mid` mistake made the test run hang until it was killed, instead of failing with a test name | A: a loop limit in the function (at most log2(n) + 1 rounds) / B: run the domain tests with an outer time limit | S | Low | M3-S03, deliberate-mistake check (`docs/milestone-3/verification.md`) | Open |
 | TEST-04 | One shared helper for frozen test inputs | `search.test.ts` keeps its own `deepFrozen`, while S04 added `src/tests/helpers/frozen.ts`; two copies can drift | A: import the helper in `search.test.ts` / B: keep both | S | Low | M3-S04, `src/tests/helpers/frozen.ts` | Open |
 | TEST-05 | Make the "all tickets" sample tell the filtered and unfiltered L1 rates apart | With the resolved-only filter removed, all 4 sample tickets still give 50 % (2 L1 of 4), so only the per-client tests caught the mistake | A: one more resolved L2 ticket in the test data / B: keep relying on the per-client tests | S | Low | M3-S06, deliberate-mistake check (c) in `docs/milestone-3/verification.md` | Open |
+| TEST-06 | Test the page in a real browser on every run | S08 checked the page with a throwaway Playwright script; nothing repeats it, and `page.test.ts` only reads the files | A: extend `a11y-gate` to the page (planned in S09) plus a small committed smoke test / B: manual checks per milestone | M | Med | M3-S08, test page | Open |
 
 ## DevOps and Codespaces
 

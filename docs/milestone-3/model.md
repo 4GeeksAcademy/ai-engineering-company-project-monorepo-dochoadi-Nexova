@@ -84,4 +84,4 @@ Match score 0–100: skills 40 (capped) · experience 20 · seniority 15 · Engl
 | Score breakdown, score, ranking, grouping | `src/utils/transformations.ts` | S05 | Done ([M3-S05]): warnings added to `ScoreBreakdown` (`ScoreWarning`), `AVAILABILITY_ORDER` in `levels.ts`, `src/demo.ts` started. Review fixes (S05b): `missing-required-skills` for any missing must-have plus `under-half-required-skills`; stored sample scores match the rule (M3-63); `model.png` updated by the developer (adds `sortCandidatesByFields` and `AVAILABILITY_ORDER`) |
 | Reports and KPIs (recruitment + support) | `src/utils/transformations.ts` | S06 | Done ([M3-S06]) |
 | Validations | `src/utils/validations.ts` | S07 | Done ([M3-S07]) |
-| Demo and test page | `src/demo.ts`, `src/index.html` | S08 | Pending |
+| Demo and test page | `src/demo.ts`, `src/index.html` | S08 | Done ([M3-S08]) |

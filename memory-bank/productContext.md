@@ -81,6 +81,7 @@ Source: `CONTEXT.md` (department profiles) and `Company-choice.md`. Nexova has 1
 - **Customer Support (Roberto Díaz's team):** the SLA traffic light per ticket (On time, At risk from 20 h, Breached after the 24 h SLA, imported from `packages/shared`), the Level 1 resolution rate (target ≥ 40 %) and the average resolution time (target < 24 h).
 - **One client at a time:** every report receives one client's data only, so a client's numbers never include another client's records.
 - **Bad data goes to manual review (S07):** candidates, vacancies, processes, clients and tickets are validated before they are used. A candidate with invalid data (for example a salary of 0 or a broken email) is listed with every error for the consultant to fix, and is never silently scored or ranked (GDPR Art. 22).
+- **A test page (S08):** consultants and support supervisors can try the functions by hand on an internal page (`pnpm serve:page`, port 8081): filter, sort and search candidates, see the explained ranking and the manual-review list, the recruitment report, and one client's support numbers with the SLA status at a chosen time. It runs on synthetic sample data only.
 
 ## Users of what we build
 

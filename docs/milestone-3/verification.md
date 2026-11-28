@@ -688,3 +688,124 @@ Sample data validation: clients 2 of 2 · processes 4 of 4 · tickets 4 of 4 val
 - S00 finding 2: S06's commit `c804a5c` is now recorded above.
 - No defect in the new code: every test passed on the first run.
 
+### Commit
+
+- `08c0590` `[M3-S07][E7][E14] feat(validations): add business-rule validations and manual review in the demo` (recorded in S08).
+
+## S08 — Test page and finished demo (2026-11-28)
+
+### Delivered
+
+- The test page:
+  - `src/index.html`: English, the Milestone 2 CSP, one `h1`, a skip link, landmarks, four sections with labelled forms and `aria-live` results;
+  - `src/page.ts`: DOM code that only calls the domain functions on the sample data, with `createElement`/`textContent`;
+  - `src/page.css`: imports the root `tailwind.css` theme.
+- The build:
+  - `tsconfig.page.json` (decision 16A);
+  - `scripts/build-page.mjs` (copies only the HTML and the font);
+  - `package.json` scripts `build:page` and `serve:page` (port 8081);
+  - `.gitignore` `dist-page/`.
+- The root `tsconfig.json` gains `lib: ["ES2022", "DOM"]` (16B).
+- `src/demo.ts` gains a first section with search, filters, sorting, the level helpers, `isValidEmail`, `calculateCandidateScore`, the ticket filters and the knowledge-base search, so every exported function of `src/utils/` is used.
+- `src/tests/page.test.ts`: 6 tests.
+- Three screenshots in `docs/milestone-3/screenshots/`.
+- Rules: `accessibility.md` covers the page (16D), and `monorepo-structure.md` describes it.
+
+### Commands
+
+```bash
+npx tsc --noEmit; pnpm test:domain; pnpm demo
+pnpm build:page; find dist-page -type f | sort
+pnpm lint; pnpm typecheck; pnpm build; pnpm test
+pnpm build:site; git status --short styles.css
+grep -rnE "new Date\(\)|Date\.now\(" src/utils src/demo.ts src/page.ts
+git diff --stat HEAD -- pnpm-lock.yaml tsconfig.base.json packages src/types src/utils src/data .devcontainer .agents/skills
+git diff HEAD -- package.json tsconfig.json .gitignore | grep -E "^[-+][^-+]"
+# Browser check (throwaway Playwright script outside the repo, not committed):
+npx http-server@14.1.1 dist-page -p 8099 -a 127.0.0.1 -d false -c-1 -s
+python3 page_check.py docs/milestone-3/screenshots
+# Deliberate mistakes (one at a time, then restored): (a) an innerHTML line in page.ts; (b) rewriteRelativeImportExtensions removed from tsconfig.page.json; (c) seniorityDistance removed from the demo
+node --test src/tests/page.test.ts; pnpm build:page
+bash .agents/skills/update-memory-bank/check.sh
+bash .agents/skills/security-gate/check.sh 3
+```
+
+### Expected
+
+- Every check exits 0, except the no-current-date `grep` (exit 1 = none found).
+- `dist-page/` holds only `index.html`, `page.css`, the font and `js/` with `.js` files.
+- `styles.css` is unchanged after `build:site`.
+- No change to the lockfile, `tsconfig.base.json`, `packages/`, the types, the utils, the sample data, `.devcontainer/` or the skills.
+- In `package.json` only the two new scripts; in `tsconfig.json` only the `lib` line; in `.gitignore` only `dist-page/`.
+
+### Result
+
+- `npx tsc --noEmit` exit 0 (now also checks `src/page.ts`); `pnpm test:domain` 187 tests, 187 pass, 0 fail (6 new, plus the no-any test for the 2 new `.ts` files).
+- `pnpm demo`, `pnpm build:page`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` and `pnpm build:site` exit 0; `pnpm test` runs 217 tests: 15 package, 15 site, 187 domain.
+- `styles.css` is unchanged; there is no current date; the protected files are unchanged; the three config diffs are exactly the lines above.
+- The built copy (`find dist-page -type f | sort`), with no `.ts` and no dotfile:
+
+```text
+dist-page/assets/fonts/instrument-sans-latin.woff2
+dist-page/index.html
+dist-page/js/packages/shared/company.js
+dist-page/js/src/data/sampleData.js
+dist-page/js/src/page.js
+dist-page/js/src/types/models.js
+dist-page/js/src/utils/collections.js
+dist-page/js/src/utils/levels.js
+dist-page/js/src/utils/search.js
+dist-page/js/src/utils/transformations.js
+dist-page/js/src/utils/validations.js
+dist-page/page.css
+```
+
+- The demo's new first section:
+
+```text
+Search, filters and sorting (briefing sample):
+   find by id C-2024-0453: Carolina Silva
+   find by email JUAN.PEREZ@email.com: Juan Pérez
+   binary search on [2800, 4200, 6500]: 4200 → 1, 5000 → -1
+   with TypeScript and Node.js: María González, Carolina Silva
+   Senior: Carolina Silva
+   available Immediate or 2 weeks: Juan Pérez, Carolina Silva
+   by experience, most first: Carolina Silva, María González, Juan Pérez
+   by salary then name: Juan Pérez, María González, Carolina Silva
+   English C1 vs B2: 1 (positive = above) · Semi-Senior to Senior: 1 level
+   isValidEmail("not-an-email"): false · calculateCandidateScore(María): 92
+   CL-001: open tickets, oldest first: TK-2026-0002 · knowledge base "password": KB-2026-0001
+   CL-002: open tickets, oldest first: TK-2026-0003 · knowledge base "password": none
+```
+
+  The rest of the demo output (from "Validation:") is byte-identical to S07's (compared with `diff`).
+- Browser check (Chromium through Playwright, `dist-page/` served on `127.0.0.1:8099`):
+
+  | Check | Result |
+  | --- | --- |
+  | One control per section | candidates "TypeScript, react" → "2 of 4 candidates"; binary search 5000 → "Index -1 (not found)"; ranking "high matches only" → Carolina and María with the "High match" badge, Juan hidden, manual review shown; top 2 skills → "Node.js (2), PostgreSQL (2)"; client CL-002 → TK-2026-0003 "At risk", no CL-001 ticket |
+  | Console | 0 errors, 0 warnings |
+  | Requests | 11 files (the page, `page.css`, the font, 8 modules including `js/packages/shared/company.js`), 0 failed; `document.fonts.check` true for Instrument Sans |
+  | axe (`axe-playwright-python`) | 0 violations of any impact |
+  | Keyboard | Tab reaches all 26 controls in DOM order, each with a 3 px solid focus outline (the `datetime-local` field takes 6 extra Tabs for its date parts, the browser's normal behaviour) |
+  | 320 px | horizontal overflow 0 px |
+
+- Memory check 5 PASS (exit 0). `security-gate` (Milestone 3), run with everything staged: 7 PASS, exit 0. Its criterion 7 still checks only the 4 Milestone 2 pages, and the gates do not cover `src/index.html` yet (M3-28, S09). The page itself was checked with the browser check above; `a11y-gate` was not run (S09 extends it to the page).
+- Screenshots: `docs/milestone-3/screenshots/test-page-desktop.png` (1280 px, full page), `test-page-mobile-320.png` (320 px, full page), `test-page-ranking.png` (the ranking section).
+- Deliberate mistakes:
+
+  | Mistake | Result |
+  | --- | --- |
+  | a. An `innerHTML` line in `page.ts` | 1 fails: "page.ts writes no HTML strings and never reads the current time" |
+  | b. `rewriteRelativeImportExtensions` removed | `pnpm build:page` exit 2: `error TS5096: Option 'allowImportingTsExtensions' can only be used when either 'noEmit' or 'emitDeclarationOnly' is set.` (the build cannot emit `.ts` imports a browser cannot load) |
+  | c. `seniorityDistance` removed from the demo | 1 fails: "every exported function of src/utils/ is used in src/demo.ts" (missing: `seniorityDistance`) |
+  | Restored | `pnpm build:page` exit 0; 187 of 187 domain tests pass |
+
+### Problems found and fixed
+
+- M3-66: the page test first failed on the word "innerHTML" in a comment of `page.ts`; the comment was reworded and the test kept strict.
+- M3-27, M3-29, M3-35, M3-57 and M3-58: fixed (page build, accessibility scope, shared import in the browser, the finished demo, DOM types).
+- In the throwaway browser script (not committed), the first keyboard run stopped at the `datetime-local` field because Chromium gives it one Tab per date part; the script now allows repeated focus on the same field. This was not a page defect.
+- S00 finding 2: S07's commit `08c0590` is recorded above.
+- M3-67 (found in the developer's review): the "Expected salary (USD, binary search)" label wrapped to two lines, so its input sat lower than "Candidate id" and "Email". The label is now "Expected salary (USD)" and "Uses binary search on the salaries sorted from low to high" is a hint below the input (`aria-describedby="search-salary-hint"`). Every field of the candidate, search and support forms is a subgrid (`grid grid-rows-subgrid row-span-2/3`), with hints below the inputs: the tallest label in a row sets the label height for all, so the inputs in a row always start at the same height. Re-check (throwaway Playwright script): input `top` equal in every row at 1280, 1024 and 768 px (1280 px: skills/seniority 550.13, sort/order 781.69, id/email/salary 1668.64, top skills 3349.17, client/time/keyword 3879.86; at 768 px "Knowledge-base keyword" wraps and all three support labels become 54 px tall, inputs still equal at 4143.52); axe 0 violations at 1280 and 320 px; 0 px overflow at 320 px; 0 console errors and failed requests; the three screenshots retaken.
+

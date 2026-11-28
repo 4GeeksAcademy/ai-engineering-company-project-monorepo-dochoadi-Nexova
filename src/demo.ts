@@ -1,17 +1,32 @@
 // Milestone 3 demo: run with `pnpm demo` (or `node src/demo.ts`). Grows step by step until S08.
+import type { Candidate } from "./types/models.ts";
 import {
   sampleCandidates,
   sampleClientVacancies,
   sampleClients,
   sampleInvalidCandidate,
+  sampleKnowledgeBaseArticles,
   sampleRankingDecisions,
   sampleSelectionProcesses,
   sampleSupportTickets,
   sampleVacancy,
 } from "./data/sampleData.ts";
-import { filterTicketsByClient } from "./utils/collections.ts";
+import {
+  filterCandidatesByAvailability,
+  filterCandidatesBySeniority,
+  filterCandidatesBySkills,
+  filterTicketsByClient,
+  filterTicketsByStatus,
+  sortCandidatesByExperience,
+  sortCandidatesByFields,
+  sortCandidatesBySalary,
+  sortTicketsByAge,
+} from "./utils/collections.ts";
+import { compareEnglishLevel, seniorityDistance } from "./utils/levels.ts";
+import { binarySearchCandidateBySalary, findCandidateByEmail, findCandidateById, searchKnowledgeBase } from "./utils/search.ts";
 import {
   SLA_HOURS,
+  calculateCandidateScore,
   calculateAverageResolutionHours,
   calculateAverageSalary,
   calculateAverageTimeToHire,
@@ -27,7 +42,7 @@ import {
   isHighMatch,
   rankCandidatesForVacancy,
 } from "./utils/transformations.ts";
-import { validateCandidate, validateClientCompany, validateSelectionProcess, validateSupportTicket, validateVacancy } from "./utils/validations.ts";
+import { isValidEmail, validateCandidate, validateClientCompany, validateSelectionProcess, validateSupportTicket, validateVacancy } from "./utils/validations.ts";
 
 // A fixed report time, so the SLA lines are the same on every run.
 const REPORT_TIME = new Date("2026-11-05T10:00:00Z");
@@ -37,6 +52,30 @@ function formatCounts(counts: Record<string, number>): string {
     .map(([key, count]) => `${key} ${count}`)
     .join(" · ");
 }
+
+const names = (candidates: Candidate[]): string => candidates.map((candidate) => candidate.fullName).join(", ") || "none";
+
+// S03 and S04: search, filters and sorting on the briefing sample.
+const bySalary = sortCandidatesBySalary(sampleCandidates, "asc");
+console.log("Search, filters and sorting (briefing sample):");
+console.log(`   find by id C-2024-0453: ${findCandidateById(sampleCandidates, "C-2024-0453")?.fullName ?? "not found"}`);
+console.log(`   find by email JUAN.PEREZ@email.com: ${findCandidateByEmail(sampleCandidates, "JUAN.PEREZ@email.com")?.fullName ?? "not found"}`);
+console.log(`   binary search on [${bySalary.map((c) => c.expectedSalary).join(", ")}]: 4200 → ${binarySearchCandidateBySalary(bySalary, 4200)}, 5000 → ${binarySearchCandidateBySalary(bySalary, 5000)}`);
+console.log(`   with TypeScript and Node.js: ${names(filterCandidatesBySkills(sampleCandidates, ["TypeScript", "Node.js"]))}`);
+console.log(`   Senior: ${names(filterCandidatesBySeniority(sampleCandidates, "Senior"))}`);
+console.log(`   available Immediate or 2 weeks: ${names(filterCandidatesByAvailability(sampleCandidates, ["Immediate", "2 weeks"]))}`);
+console.log(`   by experience, most first: ${names(sortCandidatesByExperience(sampleCandidates, "desc"))}`);
+console.log(`   by salary then name: ${names(sortCandidatesByFields(sampleCandidates, [{ field: "expectedSalary", order: "asc" }, { field: "fullName", order: "asc" }]))}`);
+console.log(`   English C1 vs B2: ${compareEnglishLevel("C1", "B2")} (positive = above) · Semi-Senior to Senior: ${seniorityDistance("Semi-Senior", "Senior")} level`);
+const maria = findCandidateById(sampleCandidates, "C-2024-0451");
+console.log(`   isValidEmail("not-an-email"): ${isValidEmail("not-an-email")} · calculateCandidateScore(María): ${maria === null ? "not found" : calculateCandidateScore(maria, sampleVacancy)}`);
+for (const client of sampleClients) {
+  const open = filterTicketsByStatus(filterTicketsByClient(sampleSupportTickets, client.id), ["Open"]);
+  const oldestFirst = sortTicketsByAge(open, "asc").map((ticket) => ticket.id).join(", ") || "none";
+  const articles = searchKnowledgeBase(sampleKnowledgeBaseArticles, client.id, "password").map((article) => article.id).join(", ") || "none";
+  console.log(`   ${client.id}: open tickets, oldest first: ${oldestFirst} · knowledge base "password": ${articles}`);
+}
+console.log("");
 
 // Decision 15C: validate before scoring; a candidate that fails goes to manual review and is never scored.
 const vacancyCheck = validateVacancy(sampleVacancy);

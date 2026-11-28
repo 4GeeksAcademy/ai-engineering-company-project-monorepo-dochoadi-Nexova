@@ -17,7 +17,7 @@ Two flagship AI agents, chosen in [`Company-choice.md`](./Company-choice.md):
 
 - **Milestone 1 — Monorepo AI Setup:** merged (PR #1); criteria E1–E9 met.
 - **Milestone 2 — Your Company's Public Website:** merged (PR #2); criteria E1–E30 met.
-- **Milestone 3 — Building Scripts to Automate Tasks:** in progress on `feature/domain-models` (S00–S07 done).
+- **Milestone 3 — Building Scripts to Automate Tasks:** in progress on `feature/domain-models` (S00–S08 done).
 
 Details per milestone: the [Milestone log](./docs/README.md#milestone-log).
 
@@ -56,7 +56,7 @@ This repository is the Nexova Solutions monorepo, built on the 4Geeks template (
 | Corporate website | [`uis/website/`](./uis/website/README.md) | Public landing page, Next.js 16, port **3000**. |
 | Backoffice | [`uis/backoffice/`](./uis/backoffice/README.md) | Internal operations overview, Next.js 16, port **3001**, no authentication yet. |
 | Public website (Milestone 2) | repo root (`index.html`, `application.html`, `es/`) | The official public site of the brief: landing page and talent pool form, EN + ES, port **8080** (see "Public website" below). |
-| Domain utilities (Milestone 3, in progress) | root `src/` (from S02) | TypeScript models and pure functions for candidate scoring, vacancy matching and support KPIs ([model](./docs/milestone-3/model.md)). So far (S06): the domain types, the English and seniority ladders, the sample data, the search functions, the filters and sorts, the explainable match score with its warnings and the ranking, the recruitment reports and support KPIs (SLA status, L1 rate), the business-rule validations (invalid data goes to manual review), and their tests. |
+| Domain utilities (Milestone 3, in progress) | root `src/` (from S02) | TypeScript models and pure functions for candidate scoring, vacancy matching and support KPIs ([model](./docs/milestone-3/model.md)). So far (S06): the domain types, the English and seniority ladders, the sample data, the search functions, the filters and sorts, the explainable match score with its warnings and the ranking, the recruitment reports and support KPIs (SLA status, L1 rate), the business-rule validations (invalid data goes to manual review), the Tailwind test page (`pnpm serve:page`, port 8081), and their tests. |
 | Shared package | [`packages/shared/`](./packages/shared/README.md) | `@repo/shared-types`: Nexova company data, types and the brand tokens (`styles/tokens.css`), defined once and imported by both UIs. |
 | Coding-agent configuration | [`AGENTS.md`](./AGENTS.md), [`.agents/`](./.agents/skills/README.md), [`memory-bank/`](./memory-bank/) | Operating protocol, rules with explicit scope, skills, and the persistent project memory. `CLAUDE.md` loads `AGENTS.md` for Claude Code. |
 
@@ -73,9 +73,12 @@ pnpm test             # unit tests (node:test) of every package, the site tests 
 npx tsc --noEmit      # Milestone 3: type-check src/ (same as pnpm typecheck:domain)
 pnpm test:domain      # Milestone 3: the domain tests in src/tests/
 pnpm demo             # Milestone 3: validate, then print the ranking, manual review, reports and each client's support KPIs
+pnpm serve:page       # Milestone 3: build the test page into dist-page/ and serve it on port 8081
 ```
 
 `pnpm lint`, `pnpm typecheck` and `pnpm build` run the other checks across the workspace.
+
+**Milestone 3 test page:** run `pnpm serve:page`, then open port **8081** (in Codespaces: the **Ports** tab, globe icon next to 8081; keep the port **Private**). It is an internal English-only page that runs the domain functions on the sample data. Only the git-ignored `dist-page/` copy is served, never the repository root.
 
 **Milestone documentation:** [`docs/milestone-1/`](./docs/milestone-1/README.md), [`docs/milestone-2/`](./docs/milestone-2/README.md) and [`docs/milestone-3/`](./docs/milestone-3/README.md), summarised in the [Milestone log](./docs/README.md#milestone-log). Each has its evaluation matrix, verification guide, learning log and issues log.
 

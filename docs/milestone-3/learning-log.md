@@ -559,3 +559,78 @@ What was done in each step, in plain words.
 
 **Commit:** `[M3-S07][E7][E14] feat(validations): add business-rule validations and manual review in the demo`
 
+**Commit hash:** `08c0590` (recorded in S08)
+
+## S08 — Test page and finished demo (2026-11-28)
+
+**What was done**
+- Built a small internal web page where anyone at Nexova can try the domain functions by hand, with the Milestone 2 look (Tailwind, the brand colours and font). It has four sections: candidates, ranking, recruitment report, and support for one client at a time.
+- Set up its build with tools already installed: TypeScript turns the code into browser files, and Tailwind makes the stylesheet. Only a separate copy of the page is served, on port 8081.
+- Finished the demo: `pnpm demo` now uses every function in `src/utils/`.
+- Wrote 6 file-reading tests and checked the page in a real browser (axe, keyboard, 320 px, console, requests).
+- Took three screenshots for the README.
+
+**How it works**
+- **Why a browser can't run `.ts`:** browsers understand JavaScript, not TypeScript. `tsc -p tsconfig.page.json` removes the types and writes `.js` files into `dist-page/js/`.
+  - Example: `function seniorityDistance(a: SeniorityLevel, b: SeniorityLevel): number` becomes `function seniorityDistance(a, b)`.
+  - The imports must end in `.js` too, because the browser asks the server for exactly the file named in the import, and only `.js` files exist in the copy. The `rewriteRelativeImportExtensions` setting changes `./utils/levels.ts` into `./utils/levels.js`. Without it the build stops (deliberate mistake b).
+- **Why the page is served from `dist-page/`:** a server that serves the whole project folder would also hand out `.git`, `.env` and the docs to anyone with the address (the Milestone 2 finding SEC-1). `pnpm build:page` puts only the page, its CSS, its scripts and the font into `dist-page/`, and only that folder is served.
+- **Why `textContent` and not `innerHTML`:** `innerHTML` treats text as HTML, so a candidate whose name contained `<img src=x onerror=…>` could run code on the consultant's screen. `textContent` always shows text as plain text, whatever it contains. A test fails if `innerHTML` ever appears in `page.ts` (deliberate mistake a).
+- **One control, from the form to the result:** in "Recruitment report", type 2 in "Number of top skills" and press "Update report".
+  1. The page stops the normal form submit (`preventDefault`).
+  2. It reads the number.
+  3. It calls `findTopSkills(sampleCandidates, 2)`.
+  4. It writes "Node.js (2), PostgreSQL (2)" into the results area. That area is marked `aria-live="polite"`, so a screen reader announces the new result.
+- **What the browser check proves:**
+  - **axe:** a tool that checks the page against many accessibility rules (labels, contrast, structure). It found 0 problems.
+  - **Keyboard:** Tab alone reaches all 26 controls in order, each with a visible coral focus ring, so someone who can't use a mouse can use every part.
+  - **320 px:** at the width of a small phone, nothing needs sideways scrolling.
+
+**Check your understanding**
+1. *Why must the compiled imports end in `.js`?* The browser asks for the exact file named in the import, and only `.js` files exist in `dist-page/js/`.
+2. *Why not serve the repository folder directly on port 8081?* Private files such as `.git` or `.env` could then be downloaded; only the `dist-page/` copy is served.
+3. *A candidate's name is `<b>Ana</b>`. What does the page show?* The text `<b>Ana</b>` exactly, not bold "Ana", because results use `textContent`.
+
+**Result**
+- 187 of 187 domain tests pass (6 new); 217 of 217 in `pnpm test`.
+- Type check (now including the page), lint, build, `build:page` and `build:site` finish without errors; `styles.css` unchanged.
+- `dist-page/` holds only `index.html`, `page.css`, the font and 9 `.js` files (including `js/packages/shared/company.js`).
+- Browser check:
+  - 0 console errors;
+  - 11 requests, none failed, and the font loads;
+  - axe 0 violations;
+  - 26 controls reached by keyboard in order;
+  - 0 px sideways scroll at 320 px.
+- Broken on purpose:
+  - `innerHTML` added: 1 test failed;
+  - import rewrite removed: the build stopped with TS5096;
+  - a function removed from the demo: 1 test failed;
+  - restored: everything passes.
+- Memory check 5 of 5; security check 7 of 7 (it covers the page from S09).
+
+**Problems found and fixed**
+- M3-66: the new test first failed on the word "innerHTML" in one of my comments; the comment was reworded and the test kept strict.
+- M3-27, M3-29, M3-35, M3-57, M3-58: closed (page build, accessibility scope, the shared SLA in the browser, the finished demo, the browser types).
+- M3-67 (your review): the salary label was too long and wrapped, so its box sat lower than the other two. The label is now "Expected salary (USD)", with the binary-search note as a small hint under the box. Every field now shares its row's "lines" with its neighbours (CSS subgrid), so if any label ever wraps, all the boxes in that row still start at the same height. Measured in the browser: equal in every row at three widths.
+
+**What I learned**
+- The browser and Node read the same TypeScript only after it is compiled, and the import names must match the files that exist.
+- Serving a clean copy is the simplest way to never leak private files.
+- Writing results as text, never as HTML, closes a whole family of attacks.
+
+**How to check it yourself**
+- Run `pnpm serve:page`. In Codespaces, open the **Ports** tab and click the globe next to **8081**; keep the port Private.
+- Try one thing per section:
+  - type "TypeScript" in "Required skills" and press "Apply filters";
+  - tick "Show only high matches" and press "Rank candidates";
+  - set "Number of top skills" to 2;
+  - pick "Palmera Retail" and press "Show client".
+- Look at `docs/milestone-3/screenshots/test-page-ranking.png`.
+
+**Decisions or open questions**
+- Recorded: decision 16 (A–E) and B4 marked met (S07).
+- Nothing is open in `decisions.md`.
+- Next: S09, the quality gates on the new code and the page.
+
+**Commit:** `[M3-S08] feat(test-page): add Tailwind test page for the domain functions and finish the demo`
+

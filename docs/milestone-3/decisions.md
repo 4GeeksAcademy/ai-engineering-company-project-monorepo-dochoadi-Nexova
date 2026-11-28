@@ -60,6 +60,7 @@ Exactly one `@`, a non-empty part before it, a `.` after the `@` with characters
 - Helpers `compareEnglishLevel` and `seniorityDistance`, and the ordered `AVAILABILITY_ORDER` for the ranking tie-break (S05).
 - Warnings on the score breakdown (S05): `ScoreBreakdown.warnings` lists every `ScoreWarning` that applies (`missing-required-skills` when any required skill is missing, `under-half-required-skills` when fewer than 50 % match (both since the S05 review, decision 13E), `vacancy-has-no-required-skills`, `preferred-points-capped`, `remote-mismatch`, `candidate-not-available`, `candidate-not-active`, `experience-below-range`, `experience-above-range`, `seniority-mismatch` when more than one level away, `english-below-required`, `salary-below-range`, `salary-above-range`), in that order. A warning never changes a score and never removes a candidate (GDPR Art. 22, decision 10).
 - `sortCandidatesByFields(candidates, criteria)` (S04), for deliverable D3 ("sorting … by multiple fields"): each criterion is `{ field: "expectedSalary" | "yearsOfExperience" | "fullName", order: "asc" | "desc" }`; the first decides and the next ones break ties; names use `localeCompare`. Its type `CandidateSortCriterion` lives in `src/utils/collections.ts`, because only that file and its tests use it.
+- `src/demo.ts` (finished in S08) uses every exported function of `src/utils/` at least once; `src/tests/page.test.ts` checks it.
 - Sorting is stable: equal values keep their original order (S04). `filterCandidatesByAvailability` and `filterTicketsByStatus` with an empty status list return `[]` (nothing to match).
 - Extra sample data marked as test data, including a worked case: one vacancy with several candidates, and one candidate in selection processes for two different vacancies (it shows the relationships).
 
@@ -165,6 +166,14 @@ Messages, in order:
 
 Note: `salaryRangeMax` 0 always breaks rule 6 too (or rule 4 when the minimum is 0 or less), so vacancy rule 5 cannot fail alone.
 
+### 16. Test page (S08, proposed by the planner, approved with the S08 prompt, 2026-11-28)
+
+- **A. Browser build with what is installed:** the page's TypeScript is compiled with the installed `tsc` (no bundler, no new dependency) through `tsconfig.page.json`, which extends `tsconfig.json`: ES modules into `dist-page/js/`, `rootDir` the repo root (so `src/…` and `packages/shared/company.ts` keep their relative paths), `rewriteRelativeImportExtensions: true` (`.ts` imports become `.js`), `lib` `ES2022` + `DOM`, no Node types, `include` only `src/page.ts`.
+- **B. DOM types (M3-58):** the root `tsconfig.json` gains `"lib": ["ES2022", "DOM"]`, so `npx tsc --noEmit` also checks `src/page.ts`; `tsconfig.base.json` is unchanged.
+- **C. Served only from a copy:** `dist-page/` (git-ignored) holds only `index.html`, `page.css`, `js/` and the font; it is served with `http-server` on port 8081, never the repo root (SEC-1). `pnpm build:page` runs `scripts/build-page.mjs` first (it deletes and recreates `dist-page/` with the HTML and the font), then `tsc` and Tailwind, so the delete never removes their output.
+- **D. Accessibility scope (M3-29):** `.agents/rules/accessibility.md` covers `src/index.html` and `src/page.ts`; the page is an internal English-only tool, so rule 2 (language switcher) does not apply to it; every other rule does.
+- **E. Safe rendering:** the page builds every result with `document.createElement` and `textContent`, never `innerHTML` or inline scripts, and has the same CSP meta as the Milestone 2 site.
+
 ## Toolchain (recorded in S01, built in S02)
 
 - A root `tsconfig.json` with `erasableSyntaxOnly` and no `rootDir: "src"`.
@@ -177,4 +186,4 @@ Note: `salaryRangeMax` 0 always breaks rule 6 too (or rule 4 when the minimum is
 
 ## Not decided yet (found in S01; decide before the step that needs it)
 
-The three S05 questions were decided on 2026-11-27 (decision 13A–C); the missing must-have warning and the `findTopSkills` spelling were decided in the S05 review (13E, 13G). Decision 14 was approved with the S06 commit and decision 15 with the S07 prompt. Nothing is open now.
+The three S05 questions were decided on 2026-11-27 (decision 13A–C); the missing must-have warning and the `findTopSkills` spelling were decided in the S05 review (13E, 13G). Decision 14 was approved with the S06 commit, decision 15 with the S07 prompt and decision 16 with the S08 prompt. Nothing is open now.
