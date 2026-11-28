@@ -566,3 +566,125 @@ Per client (one client's data only; SLA 24 h, report time 2026-11-05T10:00:00.00
 - S00 gap 2: the S02–S05 commit hashes are now recorded.
 - No defect in the new code: every test passed on the first run.
 
+### Commit
+
+- `c804a5c` `[M3-S06][E6][E15] feat(reports): add recruitment reports, support KPIs and SLA status` (recorded in S07).
+
+## S07 — Validations (2026-11-28)
+
+### Delivered
+
+- New `src/utils/validations.ts`:
+  - `isValidEmail`, `validateCandidate`, `validateVacancy` (the briefing signatures);
+  - `validateSelectionProcess`, `validateClientCompany`, `validateSupportTicket` (the extensions, returning `ValidationResult`).
+  - Every rule is checked and all broken rules are returned, in order, with the messages of decision 15.
+- `src/data/sampleData.ts`: only added lines, `sampleInvalidCandidate` (synthetic, `expectedSalary` 0 and the email `not-an-email`).
+- `src/demo.ts`: validates before scoring; ranks only the valid candidates; prints "Manual review (not scored)" and a sample-data validation line.
+- `src/tests/validations.test.ts`: 42 tests.
+- Decision 14 recorded as approved; decision 15 (A–C) recorded.
+
+### Commands
+
+```bash
+npx tsc --noEmit; echo "tsc exit=$?"
+pnpm test:domain; echo "test:domain exit=$?"
+pnpm demo; echo "demo exit=$?"
+pnpm lint; pnpm typecheck; pnpm build; pnpm test
+grep -nE "^export function" src/utils/validations.ts
+grep -rnE "new Date\(\)|Date\.now\(" src/utils src/demo.ts
+git diff --stat HEAD -- pnpm-lock.yaml package.json tsconfig.json packages src/types src/utils/search.ts src/utils/collections.ts src/utils/levels.ts src/utils/transformations.ts
+git diff HEAD -- src/data/sampleData.ts | grep -E "^-[^-]"
+# Deliberate mistakes (one at a time, then restored)
+sed -i 's/  return Number.isFinite(value) \&\& value >= min \&\& value <= max;/  return Number.isFinite(value) \&\& value > min \&\& value <= max;/' src/utils/validations.ts  # a
+# b: in isValidEmail, take the text after the FIRST "@" as the domain instead of requiring exactly one "@"
+sed -i '/"an Open ticket must not have resolvedAt"\],/d' src/utils/validations.ts                                                             # c
+node --test src/tests/validations.test.ts
+bash .agents/skills/update-memory-bank/check.sh
+bash .agents/skills/security-gate/check.sh 3
+```
+
+### Expected
+
+- Every check exits 0, except the no-current-date `grep` and the removed-lines `grep` (exit 1 = none found).
+- 6 exported functions in `validations.ts`.
+- The demo keeps the S06 ranking and reports and adds the manual-review block.
+- No change to the lockfile, `package.json`, `tsconfig.json`, `packages/`, the types or the other utils; `sampleData.ts` only gains lines.
+
+### Result
+
+- `npx tsc --noEmit` exit 0; `pnpm test:domain` 179 tests, 179 pass, 0 fail (42 new; the no-any test also covers the 2 new files).
+- `pnpm demo`, `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` exit 0; `pnpm test` runs 209 tests: 15 package, 15 site, 179 domain.
+- 6 exported functions; no current date; the protected files are unchanged; `sampleData.ts` has no removed line.
+- The demo output compared with S06 (`diff`) only gains three blocks: the validation line, the manual-review block and the sample-data validation line.
+- Demo output:
+
+```text
+Validation: vacancy V-2024-0892 valid; 3 of 4 candidates valid
+
+Ranking for V-2024-0892 "Senior Full-Stack Developer" (TechCorp Solutions)
+Score = skills (40) + experience (20) + seniority (15) + English (15) + salary (10). A ranking aid: the consultant decides.
+
+1. Carolina Silva (C-2024-0453): 100/100  HIGH MATCH
+   skills 40 · experience 20 · seniority 15 · English 15 · salary 10
+   missing required skills: React
+   warnings: missing-required-skills
+2. María González (C-2024-0451): 92/100  HIGH MATCH
+   skills 40 · experience 20 · seniority 7 · English 15 · salary 10
+   missing required skills: none
+   warnings: preferred-points-capped, salary-below-range
+3. Juan Pérez (C-2024-0452): 20/100
+   skills 0 · experience 10 · seniority 0 · English 0 · salary 10
+   missing required skills: TypeScript, Node.js
+   warnings: missing-required-skills, under-half-required-skills, experience-below-range, seniority-mismatch, english-below-required, salary-below-range
+
+Manual review (not scored):
+   Test Candidate (invalid data) (C-TEST-9001): expectedSalary must be greater than 0; email must be a valid email address
+
+Candidates by seniority:
+   Junior: Juan Pérez
+   Semi-Senior: María González
+   Senior: Carolina Silva
+   Lead: none
+   Executive: none
+
+Recruitment report (all sample data):
+   candidates by status: Active 3 · In process 0 · Hired 0 · Inactive 0
+   average expected salary: 4500 USD
+   top 4 skills: Node.js (2), PostgreSQL (2), React (2), TypeScript (2)
+   fill rate: 25 %
+   processes by stage: Screening 1 · Interview 1 · Technical test 0 · Final interview 1 · Offer 0 · Rejected 0 · Hired 1
+   average time to hire: 42.33 days
+
+Per client (one client's data only; SLA 24 h, report time 2026-11-05T10:00:00.000Z):
+   TechCorp Solutions (CL-001, Valencia):
+      ranking override rate: 33.33 % of 3 decisions
+      L1 resolution rate: 100 % · average resolution: 1.5 h
+      TK-2026-0001 Resolved L1: On time
+      TK-2026-0002 Open L2: Breached
+   Palmera Retail (CL-002, Miami):
+      ranking override rate: 0 % of 0 decisions
+      L1 resolution rate: 0 % · average resolution: 20 h
+      TK-2026-0003 Open L1: At risk
+      TK-2026-0004 Resolved L2: On time
+
+Sample data validation: clients 2 of 2 · processes 4 of 4 · tickets 4 of 4 valid
+```
+
+- Deliberate mistakes:
+
+  | Mistake | Result |
+  | --- | --- |
+  | a. `>` instead of `>=` (experience 0) | 2 fail: "boundaries: experience 0 and 50 valid; -1 and 51 invalid", "boundaries: score 0 and 100 valid; -1 and 101 invalid" (the score shares the range helper) |
+  | b. `isValidEmail` accepts two `@` | 1 fails: "isValidEmail: a@b, @b.c, a@.c, a@b., 'a b@c.d', a@@b.c and the empty string are invalid" |
+  | c. Rule 15A removed | 2 fail: "ticket rule 4 (15A): an Open ticket must not have resolvedAt", "edge: several broken rules at once are all returned, in order" |
+  | Restored | 42 of 42 validation tests pass; 179 of 179 domain tests |
+
+- Memory check 5 PASS (exit 0). `security-gate` (Milestone 3), run with everything staged: 7 PASS, exit 0. The accessibility gate was not run (no page changed).
+- Vacancy rule 5 (`salaryRangeMax must be greater than 0`) cannot fail alone: a max of 0 also breaks rule 6, or rule 4 when the minimum is 0 or less. Its test checks the exact pair and that the message is present (noted under decision 15).
+
+### Problems found and fixed
+
+- M3-65: an "Open" ticket could have a `resolvedAt` date; fixed by rule 15A.
+- S00 finding 2: S06's commit `c804a5c` is now recorded above.
+- No defect in the new code: every test passed on the first run.
+

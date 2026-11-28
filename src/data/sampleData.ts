@@ -303,3 +303,23 @@ export const sampleKnowledgeBaseArticles: KnowledgeBaseArticle[] = [
     createdAt: new Date("2026-10-20T09:00:00Z"),
   },
 ];
+
+// Synthetic test data (S07): a candidate with exactly two broken rules (expectedSalary 0 and an invalid email),
+// used to show manual review. It is never scored or ranked (decision 15C).
+export const sampleInvalidCandidate: Candidate = {
+  id: "C-TEST-9001",
+  fullName: "Test Candidate (invalid data)",
+  email: "not-an-email",
+  phone: "+34000000000",
+  yearsOfExperience: 4,
+  skills: ["TypeScript", "React"],
+  englishLevel: "B2",
+  seniority: "Semi-Senior",
+  currentSalary: 3000,
+  expectedSalary: 0,
+  availability: "Immediate",
+  location: "Valencia, Spain",
+  remoteOnly: false,
+  status: "Active",
+};
+

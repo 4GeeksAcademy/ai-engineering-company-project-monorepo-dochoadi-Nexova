@@ -36,6 +36,7 @@
 | ID | Improvement | Why it matters | Options to compare (A / B) | Effort (S/M/L) | Impact (Low/Med/High) | Source (milestone, step, file) | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CODE-01 | Move the domain utilities into a `packages/` library | A UI or service will need to import them | A: keep them in `src/` / B: a workspace package | M | Med | M3, S01, `.agents/rules/monorepo-structure.md` | Open |
+| CODE-02 | Error codes next to the messages | Messages are English text; a Spanish UI or the API would have to match on text to translate or react to them | A: `{ code: "email-invalid", message }` per error / B: keep text and translate in the UI | S | Med | M3-S07, validations review (`ValidationResult.errors: string[]`) | Open |
 
 ## HTML
 
@@ -117,6 +118,9 @@
 | DATA-26 | Median next to the average (time to hire, resolution hours) | One very slow hire or ticket pulls the average up and hides the typical case | A: a `median` helper and both numbers in the reports / B: keep the average only | S | Med | M3-S06, reports review (`calculateAverageTimeToHire`, `calculateAverageResolutionHours`) | Open |
 | DATA-27 | SLA in business hours | A ticket opened on Friday evening is "Breached" by Monday although nobody worked; clients may count only working hours | A: a business calendar per client (hours, holidays) / B: keep calendar hours and say so in the contract | M | High | M3-S06, reports review (decision 14C) | Open |
 | DATA-28 | Stage-to-stage conversion rates | The fill rate says how many were hired, not where candidates drop out of the funnel | A: rates from `countProcessesByStage` plus stage history (DATA-01) / B: only the counts per stage | M | Med | M3-S06, reports review (`countProcessesByStage`) | Open |
+| DATA-29 | Phone format check | `phone must not be empty` accepts any text, such as "abc"; calls and messages to candidates need a real number | A: an international format check (`+` and 8–15 digits) / B: keep "not empty" and let the consultant check | S | Med | M3-S07, validations review (`validateCandidate` rule 6) | Open |
+| DATA-30 | Run the duplicate check on validation | DATA-20 proposes duplicate detection; the natural moment is when a candidate is validated before entering the pool | A: a `validateCandidateAgainstPool(candidate, pool)` that adds a duplicate warning / B: a separate report | S | Med | M3-S07, validations review; related to DATA-20 | Open |
+| DATA-31 | Validators for the other extensions | `ClientVacancy` (consultant role, client exists), `RankingDecision` (ranks ≥ 1, reason when Overridden) and `KnowledgeBaseArticle` (title, solution, client) have no validator yet | A: one validator each, same style / B: validate them in the future API only | M | Med | M3-S07, validations review (decision 9 lists only processes, tickets and clients) | Open |
 
 ## Testing
 

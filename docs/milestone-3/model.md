@@ -47,7 +47,7 @@ classDiagram
 | Vacancy | at least 1 required skill; min experience ≥ 0; max ≥ min; salary max ≥ min, both > 0 | Briefing |
 | SelectionProcess | score 0–100; updatedAt ≥ createdAt; ids not empty | Addition |
 | ClientCompany | name and taxId not empty; valid contactEmail; at least 1 service | Extension |
-| SupportTicket | clientId required; resolvedAt ≥ createdAt; L2 needs escalationSummary; Resolved needs resolvedAt | Extension |
+| SupportTicket | clientId required; resolvedAt ≥ createdAt; L2 needs escalationSummary; Resolved needs resolvedAt; Open has no resolvedAt (S07, decision 15A) | Extension |
 
 ## Client isolation
 `clientId` is the tenant id. Briefing entities and `RankingDecision` reach their client through the vacancy; `NexovaEmployee` is internal staff (no tenant). Ticket status, age and KPI functions receive a list already filtered with `filterTicketsByClient`.
@@ -83,5 +83,5 @@ Match score 0–100: skills 40 (capped) · experience 20 · seniority 15 · Engl
 | Filters and sorts | `src/utils/collections.ts` | S04 | Done ([M3-S04]) |
 | Score breakdown, score, ranking, grouping | `src/utils/transformations.ts` | S05 | Done ([M3-S05]): warnings added to `ScoreBreakdown` (`ScoreWarning`), `AVAILABILITY_ORDER` in `levels.ts`, `src/demo.ts` started. Review fixes (S05b): `missing-required-skills` for any missing must-have plus `under-half-required-skills`; stored sample scores match the rule (M3-63); `model.png` updated by the developer (adds `sortCandidatesByFields` and `AVAILABILITY_ORDER`) |
 | Reports and KPIs (recruitment + support) | `src/utils/transformations.ts` | S06 | Done ([M3-S06]) |
-| Validations | `src/utils/validations.ts` | S07 | Pending |
+| Validations | `src/utils/validations.ts` | S07 | Done ([M3-S07]) |
 | Demo and test page | `src/demo.ts`, `src/index.html` | S08 | Pending |

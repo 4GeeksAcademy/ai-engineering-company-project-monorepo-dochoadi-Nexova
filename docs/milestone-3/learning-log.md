@@ -489,3 +489,73 @@ What was done in each step, in plain words.
 
 **Commit:** `[M3-S06][E6][E15] feat(reports): add recruitment reports, support KPIs and SLA status`
 
+**Commit hash:** `c804a5c` (recorded in S07)
+
+## S07 — Validations (2026-11-28)
+
+**What was done**
+- Wrote the checks that make sure data follows Nexova's business rules before it is used:
+  - candidates and vacancies (the briefing's rules) and the email format;
+  - selection processes, client companies and support tickets.
+- Added one deliberately broken sample candidate, and made the demo send it to "manual review" instead of scoring it.
+- Added your new rule: an open ticket can't have a "solved at" date.
+- Wrote 42 tests, and broke the code on purpose three times to prove they notice.
+- Recorded your approval of decision 14 (the report rules).
+
+**How it works**
+- **Collect every error:** a check goes through all the rules and lists every broken one, instead of stopping at the first. Whoever fixes the record sees everything at once. Example: the test candidate gets both "expectedSalary must be greater than 0" and "email must be a valid email address". If it only reported the first, the consultant would fix the salary, try again, and only then learn about the email.
+- **`isValidEmail`:**
+  1. it rejects anything with a space;
+  2. it needs exactly one "@";
+  3. it needs some text before the "@";
+  4. it needs a dot after the "@", with characters on both sides of the dot.
+  - "maria.gonzalez@email.com" passes: one "@", "maria.gonzalez" before it, and "email.com" has a dot in the middle.
+  - "a@b." fails: the only dot after the "@" is at the very end.
+  - It is a basic check, as the briefing says, not a full address check.
+- **Why `NaN` fails instead of crashing:** `NaN` means "not a number"; it appears when a CV parser can't read a value. Every comparison with it says "no", so "between 0 and 50" can't be confirmed, and the check simply reports "yearsOfExperience must be between 0 and 50". `Infinity` and an unreadable date are treated the same way. Nothing throws an error, so one bad record never stops the whole list.
+- **The Open/Resolved date rule (15A):** a "Resolved" ticket must have a solved date, and an "Open" one must not.
+  - The L1 rate (14A) picks tickets by their status.
+  - The average solving time (14B) picks them by their date.
+  - With the rule, both always look at the same tickets, so the two support numbers can't disagree.
+- **Manual review instead of 0 points:** if invalid data were scored, the candidate would get a low score and drop to the bottom, which in practice is a silent rejection by a machine. Under the GDPR (Art. 22) and decision 10, a person must decide. So the demo leaves that candidate out of the ranking and lists it, with its errors, for the consultant to check and fix.
+
+**Check your understanding**
+1. *Why does a check return all errors and not only the first?* So the record can be fixed in one go, without trying again and again.
+2. *Is "a@@b.c" a valid email here, and why?* No: it has two "@".
+3. *A candidate has an expected salary of 0. Is it ranked with 0 points?* No. It fails validation and goes to manual review; it is never scored.
+
+**Result**
+- 179 of 179 domain tests pass (42 new); 209 of 209 in `pnpm test`.
+- Type check, lint and build finish without errors; `pnpm demo` exit 0.
+- The demo starts with "Validation: vacancy V-2024-0892 valid; 3 of 4 candidates valid".
+- The ranking is still Carolina 100, María 92, Juan 20.
+- Then "Manual review (not scored): Test Candidate (invalid data) (C-TEST-9001): expectedSalary must be greater than 0; email must be a valid email address".
+- At the end, "Sample data validation: clients 2 of 2 · processes 4 of 4 · tickets 4 of 4 valid".
+- Broken on purpose:
+  - `>` instead of `>=` at 0: 2 tests failed;
+  - two "@" accepted: 1 failed;
+  - rule 15A removed: 2 failed;
+  - restored: everything passes.
+- Memory check 5 of 5; security check 7 of 7.
+
+**Problems found and fixed**
+- M3-65: an open ticket could carry a solved date; fixed with rule 15A.
+- S06's commit hash is now recorded.
+
+**What I learned**
+- A good check lists every problem, so fixing is one round.
+- Unreadable numbers (`NaN`) are safest treated as "rule not met", never as a crash.
+- Bad data should reach a person, not get a silent low score.
+
+**How to check it yourself**
+- Run `pnpm demo` and find "Manual review (not scored)".
+- Run `pnpm test:domain`: `pass 179`, `fail 0`.
+- Open `src/utils/validations.ts`: each validator is a list of rules with their messages.
+
+**Decisions or open questions**
+- Recorded: decision 14 approved (2026-11-27, with the S06 commit); decision 15 (A–C).
+- Nothing is open in `decisions.md`.
+- Next: S08, the test page and the finished demo.
+
+**Commit:** `[M3-S07][E7][E14] feat(validations): add business-rule validations and manual review in the demo`
+

@@ -3,6 +3,7 @@ import {
   sampleCandidates,
   sampleClientVacancies,
   sampleClients,
+  sampleInvalidCandidate,
   sampleRankingDecisions,
   sampleSelectionProcesses,
   sampleSupportTickets,
@@ -26,6 +27,7 @@ import {
   isHighMatch,
   rankCandidatesForVacancy,
 } from "./utils/transformations.ts";
+import { validateCandidate, validateClientCompany, validateSelectionProcess, validateSupportTicket, validateVacancy } from "./utils/validations.ts";
 
 // A fixed report time, so the SLA lines are the same on every run.
 const REPORT_TIME = new Date("2026-11-05T10:00:00Z");
@@ -36,11 +38,19 @@ function formatCounts(counts: Record<string, number>): string {
     .join(" · ");
 }
 
+// Decision 15C: validate before scoring; a candidate that fails goes to manual review and is never scored.
+const vacancyCheck = validateVacancy(sampleVacancy);
+const incoming = [...sampleCandidates, sampleInvalidCandidate];
+const validCandidates = incoming.filter((candidate) => validateCandidate(candidate).valid);
+const manualReview = incoming.filter((candidate) => !validateCandidate(candidate).valid);
+
+console.log(`Validation: vacancy ${sampleVacancy.id} ${vacancyCheck.valid ? "valid" : `invalid (${vacancyCheck.errors.join("; ")})`}; ${validCandidates.length} of ${incoming.length} candidates valid`);
+console.log("");
 console.log(`Ranking for ${sampleVacancy.id} "${sampleVacancy.title}" (${sampleVacancy.companyName})`);
 console.log("Score = skills (40) + experience (20) + seniority (15) + English (15) + salary (10). A ranking aid: the consultant decides.");
 console.log("");
 
-rankCandidatesForVacancy(sampleCandidates, sampleVacancy).forEach(({ candidate, score }, index) => {
+rankCandidatesForVacancy(validCandidates, sampleVacancy).forEach(({ candidate, score }, index) => {
   const parts = getCandidateScoreBreakdown(candidate, sampleVacancy);
   const highMatch = isHighMatch(score) ? "  HIGH MATCH" : "";
   console.log(`${index + 1}. ${candidate.fullName} (${candidate.id}): ${score}/100${highMatch}`);
@@ -48,6 +58,12 @@ rankCandidatesForVacancy(sampleCandidates, sampleVacancy).forEach(({ candidate, 
   console.log(`   missing required skills: ${parts.missingRequiredSkills.join(", ") || "none"}`);
   console.log(`   warnings: ${parts.warnings.join(", ") || "none"}`);
 });
+
+console.log("");
+console.log("Manual review (not scored):");
+for (const candidate of manualReview) {
+  console.log(`   ${candidate.fullName} (${candidate.id}): ${validateCandidate(candidate).errors.join("; ")}`);
+}
 
 console.log("");
 console.log("Candidates by seniority:");
@@ -77,4 +93,11 @@ for (const client of sampleClients) {
     console.log(`      ${ticket.id} ${ticket.status} ${ticket.level}: ${getSlaStatus(ticket, REPORT_TIME)}`);
   }
 }
+
+const passed = <T>(items: T[], validate: (item: T) => { valid: boolean }): string =>
+  `${items.filter((item) => validate(item).valid).length} of ${items.length}`;
+console.log("");
+console.log(
+  `Sample data validation: clients ${passed(sampleClients, validateClientCompany)} · processes ${passed(sampleSelectionProcesses, validateSelectionProcess)} · tickets ${passed(sampleSupportTickets, validateSupportTicket)} valid`,
+);
 

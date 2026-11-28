@@ -123,6 +123,7 @@ Approved by the developer after an architecture review.
 | Support KPIs (S06, 14A, 14B) | CL-001: L1 rate 100, average 1.5 h; CL-002: L1 rate 0, average 20 h; all tickets: L1 rate 50, average 10.75 h |
 | Override rate (S06, 14D) | 33.33 on all decisions (1 Overridden of 3) |
 | SLA at 2026-11-05T10:00:00Z (S06, 14C) | TK-2026-0001 On time, TK-2026-0002 Breached, TK-2026-0003 At risk (exactly 20 h), TK-2026-0004 On time (resolved in 20 h) |
+| Validation (S07, decision 15) | All sample records valid (3 candidates, 4 vacancies, 4 processes, 2 clients, 4 tickets); `sampleInvalidCandidate` fails exactly "expectedSalary must be greater than 0" and "email must be a valid email address" and goes to manual review (never scored) |
 
 ### 13. Scoring decisions (developer, 2026-11-27, after a recruitment-practice review)
 
@@ -138,13 +139,31 @@ Decided in the S05 review (developer, 2026-11-27, recruitment-practice review):
 - **F. Stored scores follow the current rule (M3-63).** Every `SelectionProcess.score` in `src/data/sampleData.ts` equals `calculateCandidateScore` for its candidate and vacancy; a test checks it. Reason: stored data that disagrees with the rule misleads whoever reads it.
 - **G. `findTopSkills` shows the most common spelling** of a skill; on a tie, the first one found (built in S06; M3-53).
 
-### 14. Report and KPI rules (S06; proposed by the planner, pending the developer's approval of S06)
+### 14. Report and KPI rules (S06; proposed by the planner, approved by the developer on 2026-11-27 (with the S06 commit))
 
 - **A. L1 resolution rate:** tickets with status "Resolved" and level "L1", divided by all resolved tickets, × 100, rounded to 2 decimals. Open tickets are left out, because they have no outcome yet. No resolved tickets → 0. Target from `Company-choice.md`: ≥ 40 %.
 - **B. Average resolution hours:** the average of `resolvedAt − createdAt` in hours over the tickets with `resolvedAt` set, rounded to 2 decimals; none → 0. Target: < 24 h.
 - **C. SLA status:** elapsed hours = (`resolvedAt` if resolved, otherwise `now`) − `createdAt`. More than `SLA_HOURS` (24, imported from `packages/shared/company.ts`) → "Breached". A resolved ticket within 24 h → "On time" (it can no longer be at risk). An open ticket from `SLA_AT_RISK_HOURS` (20) up to 24 h inclusive → "At risk"; under 20 → "On time". Exactly 24 h is not breached (ranges inclusive, decision 3). A `now` before `createdAt` counts as 0 h ("On time"); S07's validation catches bad dates.
 - **D. Override rate:** decisions with `decision` "Overridden", divided by all decisions, × 100, rounded to 2 decimals; none → 0.
 - **E. Average time to hire:** in days (hours / 24) from `createdAt` to `updatedAt` of the "Hired" processes, rounded to 2 decimals; none → 0.
+
+### 15. Validation rules (S07, approved by the developer with the S07 prompt, 2026-11-28)
+
+- **A. Ticket status and date agree** (S00 finding 3, proposed by the planner): an "Open" ticket must not have `resolvedAt`; a "Resolved" ticket must have it. So the L1 rate (14A, by status) and the average resolution time (14B, by date) always count the same tickets.
+- **B. Errors:** every validator checks every rule and returns all broken rules (it does not stop at the first), in the order below, with exactly these messages. It never throws: `NaN`, `Infinity` and invalid dates fail the rule they break. Text fields count as empty after `trim()`; a skill that is only spaces does not count as a skill. `valid` is `errors.length === 0`.
+- **C. Manual review in the demo** (decision 10, D7): data is validated before it is scored; a candidate that fails is listed for manual review with its errors and is never scored or ranked.
+
+Messages, in order:
+
+| Validator | Messages |
+| --- | --- |
+| `validateCandidate` | 1. `yearsOfExperience must be between 0 and 50` · 2. `currentSalary must be greater than 0` · 3. `expectedSalary must be greater than 0` · 4. `skills must contain at least 1 skill` · 5. `email must be a valid email address` · 6. `phone must not be empty` |
+| `validateVacancy` | 1. `requiredSkills must contain at least 1 skill` · 2. `minYearsExperience must be 0 or more` · 3. `maxYearsExperience must be greater than or equal to minYearsExperience` · 4. `salaryRangeMin must be greater than 0` · 5. `salaryRangeMax must be greater than 0` · 6. `salaryRangeMax must be greater than or equal to salaryRangeMin` |
+| `validateSelectionProcess` | 1. `id must not be empty` · 2. `candidateId must not be empty` · 3. `vacancyId must not be empty` · 4. `score must be between 0 and 100` · 5. `createdAt must be a valid date` · 6. `updatedAt must be a valid date` · 7. `updatedAt must be on or after createdAt` (only when both dates are valid) |
+| `validateClientCompany` | 1. `name must not be empty` · 2. `taxId must not be empty` · 3. `contactEmail must be a valid email address` · 4. `services must contain at least 1 service` |
+| `validateSupportTicket` | 1. `clientId must not be empty` · 2. `createdAt must be a valid date` · 3. `a Resolved ticket must have resolvedAt` · 4. `an Open ticket must not have resolvedAt` (15A) · 5. `resolvedAt must be on or after createdAt` (only when both dates are valid) · 6. `an L2 ticket must have an escalationSummary` |
+
+Note: `salaryRangeMax` 0 always breaks rule 6 too (or rule 4 when the minimum is 0 or less), so vacancy rule 5 cannot fail alone.
 
 ## Toolchain (recorded in S01, built in S02)
 
@@ -158,4 +177,4 @@ Decided in the S05 review (developer, 2026-11-27, recruitment-practice review):
 
 ## Not decided yet (found in S01; decide before the step that needs it)
 
-The three S05 questions were decided on 2026-11-27 (decision 13A–C); the missing must-have warning and the `findTopSkills` spelling were decided in the S05 review (13E, 13G). Decision 14 (report and KPI rules) waits for the developer's approval of S06.
+The three S05 questions were decided on 2026-11-27 (decision 13A–C); the missing must-have warning and the `findTopSkills` spelling were decided in the S05 review (13E, 13G). Decision 14 was approved with the S06 commit and decision 15 with the S07 prompt. Nothing is open now.
