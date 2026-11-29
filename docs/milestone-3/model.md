@@ -35,7 +35,7 @@ classDiagram
 ## Union types
 - Briefing: `EnglishLevel` A1<A2<B1<B2<C1<C2<Native · `SeniorityLevel` Junior<Semi-Senior<Senior<Lead<Executive · `AvailabilityStatus` = "Immediate" | "2 weeks" | "1 month" | "Not available" · `CandidateStatus` = "Active" | "In process" | "Hired" | "Inactive" · `VacancyStatus` = "Open" | "In progress" | "Closed" | "On hold" · `ProcessStage` = "Screening" | "Interview" | "Technical test" | "Final interview" | "Offer" | "Rejected" | "Hired".
 - Extensions: `NexovaOffice` = "Valencia" | "Miami" · `NexovaService` = "Talent Selection" | "Customer Support" · `EmployeeRole` = "Selection Consultant" | "Support Agent" · `TicketChannel` = "Chat" | "Email" | "Widget" | "Phone" · `TicketStatus` = "Open" | "Resolved" · `SupportLevel` = "L1" | "L2" · `RankingDecisionType` = "Accepted" | "Overridden".
-- Computed, not stored: `ScoreBreakdown` (points per part + matched/missing skills + `warnings: ScoreWarning[]`, since S05), `ScoreWarning` (13 values: "missing-required-skills" (any required skill missing), "under-half-required-skills", "vacancy-has-no-required-skills", "preferred-points-capped", "remote-mismatch", "candidate-not-available", "candidate-not-active", "experience-below-range", "experience-above-range", "seniority-mismatch", "english-below-required", "salary-below-range", "salary-above-range"; informs the consultant, never changes a score or removes a candidate), `SlaStatus` = "On time" | "At risk" | "Breached" (SLA 24 h, imported from `packages/shared/company.ts`; at risk from 20 h), `ValidationResult` = `{ valid: boolean; errors: string[] }`, `isHighMatch(score)` (score ≥ 90). An escalation is a ticket with `level === "L2"`.
+- Computed, not stored: `ScoreBreakdown` (points per part + matched/missing skills + `warnings: ScoreWarning[]`, since S05), `ScoreWarning` (15 values: "missing-required-skills" (any required skill missing), "under-half-required-skills", "vacancy-has-no-required-skills", "preferred-points-capped", "remote-mismatch", "candidate-not-available", "candidate-not-active", "invalid-experience-data" (S10c), "experience-below-range", "experience-above-range", "seniority-mismatch", "english-below-required", "invalid-salary-data" (S10c), "salary-below-range", "salary-above-range"; informs the consultant, never changes a score or removes a candidate), `SlaStatus` = "On time" | "At risk" | "Breached" (SLA 24 h, imported from `packages/shared/company.ts`; at risk from 20 h), `ValidationResult` = `{ valid: boolean; errors: string[] }`, `isHighMatch(score)` (score ≥ 90). An escalation is a ticket with `level === "L2"`.
 
 ## Linking without changing the briefing
 `interface ClientVacancy extends Vacancy { clientId: string; consultantId: string }`: a `ClientVacancy` can be passed wherever a `Vacancy` is expected, so the 18 briefing functions are unchanged. A process reaches its consultant through `process.vacancyId → ClientVacancy.consultantId`. Candidate isolation per client: client → its vacancies → their processes → candidates.
@@ -44,7 +44,7 @@ classDiagram
 | Entity | Rules | Source |
 |---|---|---|
 | Candidate | 0 ≤ experience ≤ 50; both salaries > 0; at least 1 skill; valid email; phone not empty | Briefing |
-| Vacancy | at least 1 required skill; min experience ≥ 0; max ≥ min; salary max ≥ min, both > 0 | Briefing |
+| Vacancy | at least 1 required skill; min experience ≥ 0; max ≥ min; salary max ≥ min, both > 0; rule 7 (S10c, decision 17B): a preferred skill must not repeat a required one | Briefing (+ rule 7) |
 | SelectionProcess | score 0–100; updatedAt ≥ createdAt; ids not empty | Addition |
 | ClientCompany | name and taxId not empty; valid contactEmail; at least 1 service | Extension |
 | SupportTicket | clientId required; resolvedAt ≥ createdAt; L2 needs escalationSummary; Resolved needs resolvedAt; Open has no resolvedAt (S07, decision 15A) | Extension |
@@ -73,7 +73,7 @@ classDiagram
 | `src/utils/levels.ts` | — | compareEnglishLevel, seniorityDistance |
 | `src/data/sampleData.ts` | briefing samples | worked case (one vacancy, several candidates; one candidate in two vacancies of the same client), 2 clients, employees, tickets, KB articles, ranking decisions |
 
-Match score 0–100: skills 40 (capped) · experience 20 · seniority 15 · English 15 · salary 10. Sample (since S05, decision 13A): Carolina 100 · María 92 · Juan 20. Company-choice KPIs: L1 ≥ 40 %, average resolution < 24 h, override rate.
+Match score 0–100: skills 40 (capped) · experience 20 · seniority 15 · English 15 · salary 10. The score never trusts its input (S10c, decision 17A): unusable experience or salary numbers give 0 for that part with `invalid-experience-data` or `invalid-salary-data`, and repeated or blank skills count once or not at all. Sample (since S05, decision 13A): Carolina 100 · María 92 · Juan 20. Company-choice KPIs: L1 ≥ 40 %, average resolution < 24 h, override rate.
 
 ## Progress (updated by every step)
 | Part | Files | Step | Status |
@@ -87,3 +87,4 @@ Match score 0–100: skills 40 (capped) · experience 20 · seniority 15 · Engl
 | Demo and test page | `src/demo.ts`, `src/index.html` | S08 | Done ([M3-S08]) |
 | Quality gates and full re-check | `.agents/skills/security-gate/`, `.agents/skills/a11y-gate/`, `src/tests/quality.test.ts` | S09 | Done ([M3-S09]) |
 | Documentation and devcontainer | `README.md`, `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh` | S10 | Done ([M3-S10]) |
+| Decision review fixes and validation guides | `src/utils/transformations.ts`, `src/utils/validations.ts`, `how-to-validate.md`, `test-page-guide.md` | S10c | Done ([M3-S10c]) |

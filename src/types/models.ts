@@ -150,10 +150,12 @@ export type ScoreWarning =
   | "remote-mismatch"
   | "candidate-not-available"
   | "candidate-not-active"
+  | "invalid-experience-data"
   | "experience-below-range"
   | "experience-above-range"
   | "seniority-mismatch"
   | "english-below-required"
+  | "invalid-salary-data"
   | "salary-below-range"
   | "salary-above-range";
 

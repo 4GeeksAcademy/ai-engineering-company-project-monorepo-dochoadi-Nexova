@@ -18,4 +18,6 @@ Documentation of Milestone 3: TypeScript utilities for Nexova's candidate scorin
 | [`security.md`](./security.md) | Security gate results (S09): what `security-gate` checks now, its output, `/security-review` and the review findings. |
 | [`accessibility.md`](./accessibility.md) | Accessibility gate results (S09): what `a11y-gate` checks now (including the test page and criterion 9), its output and the forced-colors review. |
 | [`a11y/`](./a11y/) | Forced-colors screenshots from `a11y-gate` (site pages; the test page in `a11y/test-page/`). |
-| [`screenshots/`](./screenshots/) | Screenshots of the test page (S08). |
+| [`screenshots/`](./screenshots/) | Screenshots of the test page (S08) and of each section for the test-page guide (`guide-*.png`, S10c). |
+| [`how-to-validate.md`](./how-to-validate.md) | How to check that Milestone 3 is fully done from a fresh Codespace: the 5-minute quick check and every criterion with its command and expected result (S10c). |
+| [`test-page-guide.md`](./test-page-guide.md) | Step-by-step guide to test Milestone 3 through the test page on port 8081, for a non-technical reader (S10c). |

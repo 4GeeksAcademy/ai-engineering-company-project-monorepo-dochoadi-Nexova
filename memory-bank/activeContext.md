@@ -17,7 +17,9 @@ Type: status
 - **S06 (`c804a5c`):** the briefing reports (`countCandidatesByStatus`, `calculateAverageSalary`, `findTopSkills`, `calculateVacancyFillRate`) and the KPIs (`countProcessesByStage`, `calculateAverageTimeToHire`, `getSlaStatus`, `calculateL1ResolutionRate`, `calculateAverageResolutionHours`, `calculateOverrideRate`) in `src/utils/transformations.ts`, with `SLA_HOURS` imported from `packages/shared`; the demo's recruitment and per-client blocks; 26 tests.
 - **S07 (`08c0590`):** `src/utils/validations.ts` (`isValidEmail`, `validateCandidate`, `validateVacancy`, `validateSelectionProcess`, `validateClientCompany`, `validateSupportTicket`), `sampleInvalidCandidate`, the demo's validation and manual-review block, 42 tests.
 - **S08 (`061cbed`):** the test page (`src/index.html`, `src/page.ts`, `src/page.css`, `tsconfig.page.json`, `scripts/build-page.mjs`, `pnpm build:page` / `pnpm serve:page` on port 8081, served only from `dist-page/`), the finished demo (every `src/utils/` function), `src/tests/page.test.ts`, a browser check (axe 0, keyboard, 320 px) and three screenshots.
-- **S10 (2026-11-29, staged for approval):** the README finished (M3-56), the records of S09, the plan with S10b and S10c, and the devcontainer: port 8081 forwarded as "Test page" and the `a11y-gate` requirements installed by `post-create.sh` (M3-03).
+- **S10c (2026-11-29, staged for approval):** decision 17 applied (the score guards against invalid data, `validateVacancy` rule 7, the stricter `isValidEmail`, the learning-log addendum, M3-52, M2-15) with 11 tests; `docs/milestone-3/how-to-validate.md` and `docs/milestone-3/test-page-guide.md` (followed step by step in the browser: 17 of 17).
+- **S10b Run 1 (2026-11-29, read-only):** READY FOR THE DECISION REVIEW; no FAIL.
+- **S10 (`9d53933`):** the README finished (M3-56), the records of S09, the plan with S10b and S10c, and the devcontainer: port 8081 forwarded as "Test page" and the `a11y-gate` requirements installed by `post-create.sh` (M3-03).
 - **S09 (`de8366c`):** both gates extended to the domain code and the test page (security-gate 5–7; a11y-gate on the test page plus criterion 9, form-row alignment), `src/tests/quality.test.ts`, `/code-review`, `/security-review` and an independent reviewer, four small fixes, the evaluation matrix re-checked (B3 Not met, M3-78).
 
 **Milestone 2 — Your Company's Public Website is complete and merged** into `main` on 2026-11-16 as `ee14825` (PR #2). The instructor approved Milestone 2 through the 4Geeks platform before the 2026-11-16 merge; the developer chose not to comment in the PR. It does not block Milestone 3. Briefing: `docs/milestone-2/BRIEFING.md`; evidence: `docs/milestone-2/evaluation.md`.
@@ -26,11 +28,11 @@ Type: status
 
 ## Next steps
 
-1. **S10b:** final audit of the whole milestone (read-only, no commit; run twice).
-2. **Decision review with the developer:** M3-70, M3-76, M3-78 (B3 Not met until decided) and the other open items of the M1, M2 and M3 logs and the backlog.
-3. **S10c:** the fixes from that review, and `docs/milestone-3/how-to-validate.md` (every criterion, its command and its expected result) with a step-by-step guide on the test page (port 8081). Then S11 (recap, report and pull request).
+1. **S11:** the recap (`milestone-recap`, listing `f2ded98` by hand, M3-46), the report and the pull request (with the AI-use statement, M3-47, and the test-page screenshots).
+2. **S10b Run 2:** the final audit again, after the PR is open (it also checks the PR, section G).
+3. **Planned for a later milestone (decision 17D):** M3-60 (TEST-03), M1-32, M1-33, M1-34.
 4. **Every step:** ends staged with a review patch; commit and push only with the developer's commit prompt.
-5. **Before the recap and PR:** the end-of-milestone decision review.
+5. **The end-of-milestone decision review:** done on 2026-11-29 (decision 17).
 
 ## Milestone 3 decisions (approved by the developer, 2026-11-22)
 
@@ -49,6 +51,7 @@ Type: status
 - **Validation rules (decision 15, S07):** A. an Open ticket has no `resolvedAt` and a Resolved one has it, so the L1 rate and the average resolution count the same tickets; B. every validator returns all broken rules in order, with fixed messages, never throws (`NaN`, `Infinity` and invalid dates fail their rule), and blank text counts as empty; C. data is validated before scoring, and an invalid candidate goes to manual review, never scored or ranked.
 - **Test page (decision 16, S08):** A. built with the installed `tsc` through `tsconfig.page.json` (no bundler, no new dependency); B. the root `tsconfig.json` has the DOM lib; C. served only from the git-ignored `dist-page/` on port 8081; D. the accessibility rule covers the page, which is English-only (no language switcher); E. results written with `createElement`/`textContent`, the Milestone 2 CSP.
 - **Gate coverage (S09):** `security-gate` criterion 5 also serves and probes `dist-page/` (plus `/src/page.ts`, `/tsconfig.json`), 6 also scans `src/page.ts` and `src/utils/*.ts`, 7 also checks `src/index.html`; `a11y-gate` also checks the test page (output in `docs/milestone-3/a11y/test-page/`) and has criterion 9 (fields in a form row start at the same height at 1280 px); criterion 5 skips the extra Tabs inside native date/time inputs. Edits to the gates need the step prompt's explicit authorisation (protected checks).
+- **Decision review (developer, 2026-11-29, decision 17):** A. the score defends itself (unusable experience or salary numbers give 0 with `invalid-experience-data` / `invalid-salary-data`; repeated or blank skills count once or not at all); B. `validateVacancy` rule 7, a preferred skill must not repeat a required one; C. a stricter `isValidEmail` (no `..`, no dot at the edges of the local part or the domain, every domain part non-empty); D. the learning-log addendum, M3-52 and M2-15 now, M3-60, M1-32, M1-33 and M1-34 later. B3 is Met.
 - **Commit messages (developer, 2026-11-27):** exactly the convention line, no trailer (no `Co-Authored-By`); AI use goes in the learning log, `decisions.md` and the PR (M3-62).
 - **Merge:** the agent never merges; nothing reaches `main` until the developer asks, after the instructor's approval (recording it in the PR is recommended, not required).
 - **End-of-milestone decision review (developer, 2026-11-22):** after the last build and audit steps of Milestone 3, and before its recap and PR, the developer reviews every open question, open issue (M1, M2, M3 logs) and improvement, and decides: do now, plan for a later milestone, accept, or reject. Until then they are recorded, not built, unless a step needs them.

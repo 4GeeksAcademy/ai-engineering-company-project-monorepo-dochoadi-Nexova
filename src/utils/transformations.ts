@@ -20,6 +20,17 @@ function normalizeSkill(skill: string): string {
   return skill.trim().toLowerCase();
 }
 
+// Decision 17A: blank items are ignored and a repeated skill counts once (the first spelling is kept).
+function uniqueSkills(skills: string[]): string[] {
+  const seen = new Set<string>();
+  return skills.filter((skill) => {
+    const key = normalizeSkill(skill);
+    if (key === "" || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 interface SkillsResult {
   points: number;
   matchedRequiredSkills: string[];
@@ -29,32 +40,37 @@ interface SkillsResult {
   warnings: ScoreWarning[];
 }
 
-// Skills part, max 40 (decisions 1, 5 and C).
+// Skills part, max 40 (decisions 1, 5, C and 17A).
 function scoreSkills(candidate: Candidate, vacancy: Vacancy): SkillsResult {
   const owned = new Set(candidate.skills.map(normalizeSkill));
   const has = (skill: string): boolean => owned.has(normalizeSkill(skill));
-  const matchedRequiredSkills = vacancy.requiredSkills.filter(has);
-  const missingRequiredSkills = vacancy.requiredSkills.filter((skill) => !has(skill));
-  const matchedPreferredSkills = vacancy.preferredSkills.filter(has);
-  const missingPreferredSkills = vacancy.preferredSkills.filter((skill) => !has(skill));
+  const required = uniqueSkills(vacancy.requiredSkills);
+  const preferred = uniqueSkills(vacancy.preferredSkills);
+  const matchedRequiredSkills = required.filter(has);
+  const missingRequiredSkills = required.filter((skill) => !has(skill));
+  const matchedPreferredSkills = preferred.filter(has);
+  const missingPreferredSkills = preferred.filter((skill) => !has(skill));
   const lists = { matchedRequiredSkills, missingRequiredSkills, matchedPreferredSkills, missingPreferredSkills };
 
-  if (vacancy.requiredSkills.length === 0) {
+  if (required.length === 0) {
     return { points: 0, ...lists, warnings: ["vacancy-has-no-required-skills"] };
   }
-  const share = matchedRequiredSkills.length / vacancy.requiredSkills.length;
+  const share = matchedRequiredSkills.length / required.length;
   const base = share === 1 ? 40 : share >= 0.5 ? 20 : 0;
-  const preferred = Math.min(20, 10 * matchedPreferredSkills.length);
+  const preferredPoints = Math.min(20, 10 * matchedPreferredSkills.length);
   const warnings: ScoreWarning[] = [];
   if (missingRequiredSkills.length > 0) warnings.push("missing-required-skills");
   if (share < 0.5) warnings.push("under-half-required-skills");
-  if (base + preferred > 40) warnings.push("preferred-points-capped");
-  return { points: Math.min(40, base + preferred), ...lists, warnings };
+  if (base + preferredPoints > 40) warnings.push("preferred-points-capped");
+  return { points: Math.min(40, base + preferredPoints), ...lists, warnings };
 }
 
 // Experience part, max 20: inside the range, or the distance to its nearest bound (decision 3).
 function scoreExperience(candidate: Candidate, vacancy: Vacancy): { points: number; warnings: ScoreWarning[] } {
   const years = candidate.yearsOfExperience;
+  // Decision 17A: the score never trusts its input (NaN, Infinity or negative years earn nothing).
+  const usable = [years, vacancy.minYearsExperience, vacancy.maxYearsExperience].every(Number.isFinite) && years >= 0;
+  if (!usable) return { points: 0, warnings: ["invalid-experience-data"] };
   if (years < vacancy.minYearsExperience) {
     return { points: vacancy.minYearsExperience - years <= 2 ? 10 : 0, warnings: ["experience-below-range"] };
   }
@@ -80,6 +96,9 @@ function scoreEnglish(candidate: Candidate, vacancy: Vacancy): { points: number;
 // Salary part, max 10; below the minimum still earns 10 (decision A).
 function scoreSalary(candidate: Candidate, vacancy: Vacancy): { points: number; warnings: ScoreWarning[] } {
   const expected = candidate.expectedSalary;
+  // Decision 17A: NaN, Infinity or a salary of 0 or less earn nothing.
+  const usable = [expected, vacancy.salaryRangeMin, vacancy.salaryRangeMax].every(Number.isFinite) && expected > 0;
+  if (!usable) return { points: 0, warnings: ["invalid-salary-data"] };
   if (expected < vacancy.salaryRangeMin) return { points: 10, warnings: ["salary-below-range"] };
   if (expected <= vacancy.salaryRangeMax) return { points: 10, warnings: [] };
   // "Up to 20 % above the max", in whole numbers so 120 % of the max is never lost to rounding.

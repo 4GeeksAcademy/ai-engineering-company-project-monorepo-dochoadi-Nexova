@@ -271,3 +271,61 @@ test("isHighMatch: 89 false, 90 true, 100 true", () => {
 test("isHighMatch: NaN is not a high match", () => {
   assert.equal(isHighMatch(Number.NaN), false);
 });
+
+// --- The score never trusts its input (decision 17A, M3-78) ------------------------
+
+test("17A: NaN, Infinity or negative experience gives 0 experience points and invalid-experience-data; the other parts are unaffected", () => {
+  for (const years of [Number.NaN, Number.POSITIVE_INFINITY, -1]) {
+    const b = breakdown({ yearsOfExperience: years });
+    assert.deepEqual(parts(b), [40, 0, 15, 15, 10], String(years));
+    assert.deepEqual(b.warnings, ["invalid-experience-data"], String(years));
+  }
+});
+
+test("17A: a NaN vacancy minimum experience gives 0 experience points and invalid-experience-data", () => {
+  const b = breakdown({}, { ...vacancy, minYearsExperience: Number.NaN });
+  assert.equal(b.experience, 0);
+  assert.deepEqual(b.warnings, ["invalid-experience-data"]);
+});
+
+test("17A: NaN, 0 or Infinity expected salary gives 0 salary points and invalid-salary-data; the other parts are unaffected", () => {
+  for (const salary of [Number.NaN, 0, Number.POSITIVE_INFINITY]) {
+    const b = breakdown({ expectedSalary: salary });
+    assert.deepEqual(parts(b), [40, 20, 15, 15, 0], String(salary));
+    assert.deepEqual(b.warnings, ["invalid-salary-data"], String(salary));
+  }
+});
+
+test("17A: a NaN vacancy salary minimum gives 0 salary points and invalid-salary-data", () => {
+  const b = breakdown({}, { ...vacancy, salaryRangeMin: Number.NaN });
+  assert.equal(b.salary, 0);
+  assert.deepEqual(b.warnings, ["invalid-salary-data"]);
+});
+
+test("17A: a required skill repeated as React, react and ' React ' counts once", () => {
+  const repeated = { ...vacancy, requiredSkills: ["React", "react", " React "], preferredSkills: [] };
+  const b = breakdown({ skills: ["React"] }, repeated);
+  assert.equal(b.skills, 40);
+  assert.deepEqual(b.matchedRequiredSkills, ["React"]);
+  // Go alone matches 1 of 2 distinct required skills (50 % → 20), not 1 of 3.
+  const withGo = breakdown({ skills: ["Go"] }, { ...vacancy, requiredSkills: ["React", "react", "Go"], preferredSkills: [] });
+  assert.equal(withGo.skills, 20);
+  assert.deepEqual(withGo.missingRequiredSkills, ["React"]);
+});
+
+test("17A: a blank required skill is ignored", () => {
+  const b = breakdown({ skills: ["TypeScript"] }, { ...vacancy, requiredSkills: ["TypeScript", "  ", ""], preferredSkills: [] });
+  assert.equal(b.skills, 40);
+  assert.deepEqual(b.missingRequiredSkills, []);
+  const onlyBlank = breakdown({}, { ...vacancy, requiredSkills: ["  "] });
+  assert.deepEqual(onlyBlank.warnings, ["vacancy-has-no-required-skills"]);
+});
+
+test("17A: invalid data never throws and frozen inputs stay unchanged", () => {
+  const badCandidate = Object.freeze({ ...fit, yearsOfExperience: Number.NaN, expectedSalary: Number.NaN, skills: Object.freeze(["React", "react"]) as string[] });
+  const badVacancy = Object.freeze({ ...vacancy, requiredSkills: Object.freeze(["React", "react", "  "]) as string[] });
+  assert.doesNotThrow(() => getCandidateScoreBreakdown(badCandidate, badVacancy));
+  assert.doesNotThrow(() => rankCandidatesForVacancy([badCandidate], badVacancy));
+  assert.equal(calculateCandidateScore(badCandidate, badVacancy), 40 + 0 + 15 + 15 + 0);
+  assert.deepEqual(badVacancy.requiredSkills, ["React", "react", "  "]);
+});

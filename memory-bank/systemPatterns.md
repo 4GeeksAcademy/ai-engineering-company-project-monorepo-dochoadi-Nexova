@@ -171,6 +171,11 @@ Pattern 15 applies to every pull request of this site: `security-gate` and `a11y
 - **AI-assisted code must be explained:** every step's learning log describes each new function in plain words, and the PR states how AI was used.
 - **Why:** the developer approves what they have seen and understood, and later sessions find real results instead of expected ones.
 
+## 24. The score never trusts its input (from Milestone 3, decision 17A)
+
+- **Rule:** data is validated before it is scored (decision 15C), and the score also defends itself: an unusable number (NaN, Infinity, a negative experience, a salary of 0 or less) gives 0 points for its part with a warning (`invalid-experience-data`, `invalid-salary-data`), repeated or blank skills count once or not at all, and nothing ever throws. A record that is wrong where it is created is reported by its validator (for example `validateVacancy` rule 7), not quietly fixed later.
+- **Why:** defence in depth. A future caller (the API, an agent) might skip validation; before this rule a NaN experience earned the full 20 points. A wrong score reaching a consultant is worse than a 0 with a warning.
+
 ## How the UIs relate
 
 - **Root static site (Milestone 2):** the official public website of the brief (`index.html`, `application.html`, `es/`): the talent pool for candidates, bilingual (English base at the root, Spanish under `es/`), plain HTML + compiled Tailwind CSS + vanilla JavaScript, port 8080.

@@ -758,3 +758,87 @@ What was done in each step, in plain words.
 
 **Commit:** `[M3-S10] docs(milestone-3): finish the README and records, forward port 8081 and install axe in the devcontainer`
 
+**Commit hash:** `9d53933` (recorded in S10c)
+
+## Addendum (S10c) — "Check your understanding" for S00, S00d and S01
+
+These three entries were written before the "Check your understanding" part was required (S02 onwards). The log is append-only, so the questions are added here instead of inside the old entries (decision 17D).
+
+**S00 — Kickoff and pause**
+1. *What is the domain model, and why was it drawn before writing code?* It is the map of the data: the 3 briefing entities, the 6 extensions and how they link. Agreeing on it first means the code, the tests and the documents all use the same names and fields.
+2. *Why does `SelectionProcess` hold `candidateId` and `vacancyId` instead of the whole candidate and vacancy?* One candidate can be in many processes and one vacancy can have many candidates; storing the ids links them without copying their data.
+3. *Why was the work paused before S01?* So the developer could review and approve the model and the plan before any rule or file changed.
+
+**S00d — Environment and Next.js security patch**
+1. *What is a security advisory?* A public notice that a version of a package has a known flaw; `pnpm audit` compares the installed versions with that list.
+2. *What does `pnpm-lock.yaml` guarantee?* That every machine installs exactly the same versions and files, so "it works on my computer" means it works everywhere.
+3. *Why were only `next` and `eslint-config-next` updated?* They were the packages with the advisories; changing anything else would add risk without fixing the problem.
+
+**S01 — Setup: briefing, evaluation matrix, decisions and conventions**
+1. *Why is `BRIEFING.md` never edited, even when it contains a slip such as "TrackFlow Tech Team"?* It is the official assignment and is graded as it is; slips are recorded in `decisions.md` (decision 11) instead.
+2. *What is the evaluation matrix for?* It lists every point the instructor checks, with where and how it is proven, so each step knows what it must deliver and the evidence stays in one place.
+3. *Why was the stricter memory check tested with a change that should fail (M3-31)?* A check is only trustworthy after it has been seen failing on a real problem; the old one said "PASS" even when the memory was not updated.
+
+## S10c — Decision review fixes and validation guides (2026-11-29)
+
+**What was done**
+- Applied your four decisions from the review (decision 17):
+  - the score now protects itself from bad data;
+  - a vacancy may not list the same skill as both required and preferred;
+  - the email check is stricter;
+  - three small text fixes.
+- Wrote 11 new tests and broke the code on purpose four times to prove they notice.
+- Wrote two guides:
+  - `how-to-validate.md`, a checklist of every evaluation point with its command and expected result;
+  - `test-page-guide.md`, a click-by-click guide to the test page with four screenshots.
+- Followed the test-page guide myself in a real browser; every step gave the expected result.
+- Added "Check your understanding" questions for S00, S00d and S01 at the end of this log.
+
+**How it works**
+- **Why the score must not trust its input (defence in depth):** the demo and the page already check data before scoring (decision 15C). But the score function could one day be called by other code that forgets that check. Before this step, a CV parser that failed to read the years of experience (`NaN`, "not a number") gave the candidate the full 20 experience points. That's because every comparison with `NaN` answers "no", so "below the minimum?" and "above the maximum?" were both no, which looked like "inside the range". Now the score itself sees an unusable number and gives 0 points for that part, with the warning `invalid-experience-data` for the consultant. Two locks on the same door: if one is forgotten, the other still holds.
+- **Why a repeated skill is a vacancy error, not a scoring rule:** a vacancy that lists "Docker" as required and " docker" as preferred was written wrongly. The score shouldn't silently fix the vacancy; the consultant should fix it with the client. So `validateVacancy` now reports `preferredSkills must not repeat a required skill`, and the score stays exactly as the briefing describes it.
+- **The stricter email check, with two examples:**
+  - "ana.gomez@mail.co.uk" passes: one "@"; "ana.gomez" doesn't start or end with a dot; and the domain splits into "mail", "co" and "uk", none of them empty.
+  - "ana@mail..com" fails: it contains "..", so the domain would have an empty part between the two dots.
+- **What each guide is for:**
+  - `how-to-validate.md` is for an evaluator or the developer who wants to prove the milestone is complete. It starts with a 5-minute quick check (seven commands), then lists all 92 evaluation points with their command and the exact expected output.
+  - `test-page-guide.md` is for someone who doesn't use the terminal. It says what to type and click on the test page and what must appear, with a picture of each section.
+
+**Check your understanding**
+1. *The data is already validated before scoring. Why also guard the score?* Defence in depth: if some future caller skips validation, the score still gives 0 for unusable numbers instead of full points.
+2. *Is "ana@mail.com." a valid email now?* No: the last part of the domain after the final dot is empty.
+3. *Which guide would you send to a non-technical colleague?* `test-page-guide.md`; it only needs the browser and the steps on the page.
+
+**Result**
+- 219 of 219 domain tests pass (11 new). `pnpm test`: 15 + 15 + 219.
+- Type check, lint and build pass; security gate 8 PASS; accessibility gate 95 PASS.
+- The demo shows exactly the same values as before (Carolina 100, María 92, Juan 20, and every report number).
+- Broken on purpose:
+  - no experience guard: 3 tests failed;
+  - no skill de-duplication: 3 failed;
+  - no rule 7: 1 failed;
+  - ".." allowed: 1 failed;
+  - restored: all pass.
+- Browser walk-through of the test-page guide: 17 of 17 steps as expected.
+
+**Problems found and fixed**
+- M3-78 (the score trusted invalid data), M3-70 (a skill in both lists), M3-76 (loose emails), M3-52 (an old comment) and M2-15 (an old rule text): fixed.
+- M3-80: the step's link-check command mistook external web links for missing files; the real links were all checked and exist.
+- My first browser script had four mistakes of its own (a wrong button, a name comparison, too many Tabs, its own 404 checks counted as errors). The page was right each time; the script was fixed and run again.
+
+**What I learned**
+- "Validate first" is a good rule, but a function that protects itself is safer.
+- A wrong record should be reported where it is created (the vacancy), not quietly corrected later (in the score).
+- A guide is only trustworthy after someone has followed it step by step.
+
+**How to check it yourself**
+- Open `docs/milestone-3/how-to-validate.md` and run its 5-minute quick check (section 2).
+- Open `docs/milestone-3/test-page-guide.md`, run `pnpm serve:page` and try two of its steps.
+
+**Decisions or open questions**
+- Decided: 17A (the score defends itself), 17B (rule 7), 17C (the stricter email) and 17D (the small items now; M3-60, M1-32, M1-33 and M1-34 planned for a later milestone).
+- Nothing is open in `decisions.md`.
+- Next: S11 (recap, report and pull request), then the second run of the final audit.
+
+**Commit:** `[M3-S10c][E7][E14][E17] fix(scoring): guard the score against invalid data, tighten the email and vacancy checks, and add the validation guides`
+

@@ -275,3 +275,29 @@ test("no validator changes its input (frozen objects passed directly)", () => {
   assert.equal(validateSupportTicket(ticket).valid, true);
   assert.equal(validateCandidate(Object.freeze({ ...sampleInvalidCandidate })).errors.length, 2);
 });
+
+// --- Decision 17B: a preferred skill must not repeat a required one (M3-70) --------
+
+test("vacancy rule 7: preferredSkills must not repeat a required skill (Docker required, ' docker' preferred)", () => {
+  assert.deepEqual(vacancyErrors({ requiredSkills: ["Docker", "Node.js"], preferredSkills: [" docker"] }), ["preferredSkills must not repeat a required skill"]);
+});
+
+test("vacancy rule 7: the sample vacancy and every client vacancy stay valid", () => {
+  for (const vacancy of [sampleVacancy, ...sampleClientVacancies]) {
+    assert.ok(!validateVacancy(vacancy).errors.includes("preferredSkills must not repeat a required skill"), vacancy.id);
+  }
+});
+
+// --- Decision 17C: the stricter email check (M3-76) ---------------------------------
+
+test("17C: isValidEmail rejects ana@mail.com., ana@mail..com, .ana@mail.com, ana.@mail.com, ana..b@mail.com, ana@.mail.com", () => {
+  for (const email of ["ana@mail.com.", "ana@mail..com", ".ana@mail.com", "ana.@mail.com", "ana..b@mail.com", "ana@.mail.com"]) {
+    assert.equal(isValidEmail(email), false, email);
+  }
+});
+
+test("17C: isValidEmail accepts the 3 sample emails, a@b.c and ana.gomez@mail.co.uk", () => {
+  for (const email of [...sampleCandidates.map((candidate) => candidate.email), "a@b.c", "ana.gomez@mail.co.uk"]) {
+    assert.equal(isValidEmail(email), true, email);
+  }
+});

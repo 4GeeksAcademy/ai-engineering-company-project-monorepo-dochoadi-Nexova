@@ -17,7 +17,7 @@ Two flagship AI agents, chosen in [`Company-choice.md`](./Company-choice.md):
 
 - **Milestone 1 — Monorepo AI Setup:** merged (PR #1); criteria E1–E9 met.
 - **Milestone 2 — Your Company's Public Website:** merged (PR #2); criteria E1–E30 met.
-- **Milestone 3 — Building Scripts to Automate Tasks:** in progress on `feature/domain-models` (S00–S10 done).
+- **Milestone 3 — Building Scripts to Automate Tasks:** in progress on `feature/domain-models` (S00–S10c done).
 
 Details per milestone: the [Milestone log](./docs/README.md#milestone-log).
 
@@ -85,6 +85,8 @@ bash .agents/skills/a11y-gate/check.sh 3       # accessibility gate (WCAG 2.2 AA
 `pnpm lint`, `pnpm typecheck` and `pnpm build` run the other checks across the workspace.
 
 **Milestone 3 test page:** run `pnpm serve:page`, then open port **8081** (in Codespaces: the **Ports** tab, globe icon next to 8081, which the devcontainer forwards with the label "Test page"; keep the port **Private**). It is an internal English-only page that runs the domain functions on the sample data. Only the git-ignored `dist-page/` copy is served, never the repository root.
+
+To check Milestone 3: the step-by-step [test-page guide](./docs/milestone-3/test-page-guide.md) and the full [how-to-validate guide](./docs/milestone-3/how-to-validate.md) (a 5-minute quick check, then every criterion with its command and expected result).
 
 **Milestone documentation:** [`docs/milestone-1/`](./docs/milestone-1/README.md), [`docs/milestone-2/`](./docs/milestone-2/README.md) and [`docs/milestone-3/`](./docs/milestone-3/README.md), summarised in the [Milestone log](./docs/README.md#milestone-log). Each has its evaluation matrix, verification guide, learning log and issues log.
 

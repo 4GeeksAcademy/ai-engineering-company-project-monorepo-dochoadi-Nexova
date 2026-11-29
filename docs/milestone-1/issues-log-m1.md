@@ -35,14 +35,14 @@ Compiled on 2026-11-22 from what was recorded during the milestone; nothing new 
 | ID | Problem | Fix or decision | Found in | Status | Source |
 |---|---|---|---|---|---|
 | M1-31 | 7 moderate Next.js advisories for 16.4.1 (published 16–19 November 2026) stop `pnpm build` when an agent runs it | Both apps updated to 16.4.6 in M3-S00d (`f2ded98`): `pnpm build` exit 0, and `pnpm audit` lists no Next.js advisory (both run again in M3-S01) | M3-S00b | Fixed | [Milestone 3 learning log](../milestone-3/learning-log.md) |
-| M1-32 | Moderate `minimatch` 10.2.6 advisory GHSA-g3hv-75wg-m249 | Decide at the end of Milestone 3 (the fix is a major version, 11.0.1) | M3-S00b | Open | `pnpm audit` |
-| M1-33 | ESLint 9.39.5 is deprecated (no longer supported) | Decide at the end of Milestone 3 | M3-S00d | Open | Install warning, npm registry |
+| M1-32 | Moderate `minimatch` 10.2.6 advisory GHSA-g3hv-75wg-m249 | Decide at the end of Milestone 3 (the fix is a major version, 11.0.1) | M3-S00b | Open (planned for a later milestone, decision 17D) | `pnpm audit` |
+| M1-33 | ESLint 9.39.5 is deprecated (no longer supported) | Decide at the end of Milestone 3 | M3-S00d | Open (planned for a later milestone, decision 17D) | Install warning, npm registry |
 
 ## Found later in Milestone 3
 
 | ID | Problem | Fix or decision | Found in | Status | Source |
 |---|---|---|---|---|---|
-| M1-34 | Memory check criterion 2 passes with any entry of the same day, even another step's | Check for the step's code; protected check, for the decision review | M3-S01 | Open | [Milestone 3 log](../milestone-3/issues-log-m3.md) (M3-50) |
+| M1-34 | Memory check criterion 2 passes with any entry of the same day, even another step's | Check for the step's code; protected check, for the decision review | M3-S01 | Open (planned for a later milestone, decision 17D) | [Milestone 3 log](../milestone-3/issues-log-m3.md) (M3-50) |
 
 ## Data problems and open questions
 

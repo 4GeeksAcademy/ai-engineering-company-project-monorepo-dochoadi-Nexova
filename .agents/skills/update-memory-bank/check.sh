@@ -68,7 +68,7 @@ fi
 if [ -z "$base" ]; then
   fail 5 "$desc" "neither main nor origin/main exists"
 else
-  # Committed, staged, unstaged and untracked changes since the branch left main.
+  # The pending step's staged, unstaged and untracked changes, compared with HEAD.
   # One commit per step: check the pending step, or the last commit when nothing is pending.
   merge_base="HEAD"
   if [ -z "$(git status --porcelain)" ] && [ "$(git rev-parse HEAD)" != "$(git rev-parse "$base")" ]; then

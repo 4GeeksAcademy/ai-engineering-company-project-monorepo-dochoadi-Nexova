@@ -32,13 +32,22 @@ function result(errors: string[]): ValidationResult {
   return { valid: errors.length === 0, errors };
 }
 
-// Decision 7: one "@", text before it, a "." after it with characters on both sides, no spaces.
+// Decision 7 as tightened by 17C: one "@", no spaces, no "..", a local part that does not start or end with ".",
+// and a domain with at least one "." whose parts between dots are never empty.
 export function isValidEmail(email: string): boolean {
-  if (/\s/.test(email)) return false;
+  if (/\s/.test(email) || email.includes("..")) return false;
   const parts = email.split("@");
   if (parts.length !== 2) return false;
   const [local = "", domain = ""] = parts;
-  return local !== "" && domain.slice(1, -1).includes(".");
+  const localOk = local !== "" && !local.startsWith(".") && !local.endsWith(".");
+  const labels = domain.split(".");
+  return localOk && labels.length >= 2 && labels.every((label) => label !== "");
+}
+
+// Rule 7 (decision 17B): a skill listed as required must not appear again as preferred (trim, any case).
+function repeatsRequiredSkill(vacancy: Vacancy): boolean {
+  const required = new Set(vacancy.requiredSkills.filter((skill) => !isBlank(skill)).map((skill) => skill.trim().toLowerCase()));
+  return vacancy.preferredSkills.some((skill) => !isBlank(skill) && required.has(skill.trim().toLowerCase()));
 }
 
 export function validateCandidate(candidate: Candidate): { valid: boolean; errors: string[] } {
@@ -69,6 +78,7 @@ export function validateVacancy(vacancy: Vacancy): { valid: boolean; errors: str
         !(Number.isFinite(vacancy.salaryRangeMax) && vacancy.salaryRangeMax >= vacancy.salaryRangeMin),
         "salaryRangeMax must be greater than or equal to salaryRangeMin",
       ],
+      [repeatsRequiredSkill(vacancy), "preferredSkills must not repeat a required skill"],
     ]),
   );
 }

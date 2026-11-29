@@ -39,7 +39,7 @@ Scope: always active
 13. External links opened in a new tab (`target="_blank"`) use `rel="noopener noreferrer"`.
 14. No third-party script without Subresource Integrity (`integrity` + `crossorigin`).
 15. No personal data in `localStorage`, `sessionStorage`, cookies or URLs.
-16. Static servers never list directories or serve dotfiles (`http-server -d false --no-dotfiles`). In `http-server` 14.1.1, `--no-dotfiles` only hides dotfiles from listings and still serves them by direct URL, so the server must not serve the repo root as is (finding SEC-1 in `docs/milestone-2/security.md`).
+16. Static servers serve only a built copy, never the repo root, and never list directories: `npx http-server@14.1.1 dist -p <port> -a 0.0.0.0 -d false -c-1` (the site's `dist/`, built by `pnpm build:site`; the test page uses the same shape with `dist-page/`). `--no-dotfiles` is not enough: in `http-server` 14.1.1 it only hides dotfiles from listings and still serves them by direct URL, so serving the repo root would expose `.git`, `.env` and `.mcp.json` (finding SEC-1 in `docs/milestone-2/security.md`; M2-15).
 
 ## Forms
 

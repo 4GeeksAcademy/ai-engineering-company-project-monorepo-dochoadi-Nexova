@@ -1023,3 +1023,110 @@ bash .agents/skills/update-memory-bank/check.sh
 - M3-79: the template guide claimed a `docker-compose.yml` that does not exist; corrected.
 - Kickoff findings 1 and 2 closed (S09's status and hash).
 
+### Commit
+
+- `9d53933` `[M3-S10] docs(milestone-3): finish the README and records, forward port 8081 and install axe in the devcontainer` (recorded in S10c).
+
+## S10c — Decision review fixes and validation guides (2026-11-29)
+
+### Delivered
+
+- **Decision 17 (the developer's decision review after the S10b Run 1 audit):**
+  - 17A: the score defends itself: guards on experience and salary, de-duplicated skill lists, blank skills ignored; two new warnings, `invalid-experience-data` and `invalid-salary-data`.
+  - 17B: `validateVacancy` rule 7.
+  - 17C: the stricter `isValidEmail`.
+  - 17D: the learning-log addendum, the M3-52 comment and security rule 16 (M2-15).
+- **Tests (only added):** 11 tests, 7 in `transformations.test.ts` and 4 in `validations.test.ts`. No existing test expectation changed: every email that was invalid before is still invalid.
+- **Guides:** `docs/milestone-3/how-to-validate.md` (92 criteria rows and the quick check) and `docs/milestone-3/test-page-guide.md`, with 4 screenshots `screenshots/guide-*.png`. Both are linked from the M3 index and the root README.
+
+### Commands
+
+```bash
+npx tsc --noEmit; pnpm test:domain; pnpm demo; pnpm lint; pnpm typecheck; pnpm build; pnpm test
+bash .agents/skills/security-gate/check.sh 3
+bash .agents/skills/a11y-gate/check.sh 3
+bash -n .agents/skills/update-memory-bank/check.sh
+git diff HEAD -- .agents/skills
+git diff --stat HEAD -- .devcontainer package.json pnpm-lock.yaml tsconfig*.json src/data index.html application.html es validation.js motion.js tailwind.css BRIEFING.md CONTEXT.md
+git diff HEAD -- src/tests | grep -E "^-[^-]"
+# Deliberate mistakes (one at a time, then restored):
+#  a: delete the experience guard line in scoreExperience
+#  b: required/preferred = vacancy lists without uniqueSkills
+#  c: delete the rule-7 line in validateVacancy
+#  d: drop `|| email.includes("..")` from isValidEmail
+node --test src/tests/transformations.test.ts src/tests/validations.test.ts
+# Browser: pnpm serve:page, then a throwaway Playwright walk-through of test-page-guide.md (not committed)
+bash .agents/skills/update-memory-bank/check.sh
+```
+
+### Expected
+
+- Every exit 0, except `removed test lines` (exit 1 = none).
+- The demo prints the same values as S10; the `.agents/skills` diff is one comment line; the protected-files diff is empty; links "missing: none".
+
+### Result
+
+- **Code checks:** `npx tsc --noEmit`, `pnpm demo`, `pnpm lint`, `pnpm typecheck` and `pnpm build` exit 0. `pnpm test:domain` runs 219 tests, all pass (11 new). `pnpm test` runs 15 package, 15 site and 219 domain tests.
+- **Demo:** unchanged. Carolina 100, María 92, Juan 20; manual review of C-TEST-9001 with its 2 errors; 4500 USD, 25 %, 42.33 days; override rate 33.33 %; CL-001 100 % and 1.5 h; CL-002 0 % and 20 h; TK1 On time, TK2 Breached, TK3 At risk, TK4 On time. Every sample record still passes its validator.
+- **Gates:** `security-gate` 8 PASS. `a11y-gate` 95 PASS, 0 FAIL; criterion 9 on the test page finds 4 aligned rows.
+- **Memory check script:** `bash -n` OK. The `.agents/skills` diff is the one comment line (M3-52).
+- **Protected files and tests:** the protected-files diff is empty; no test line was removed.
+- **Screenshots:** the a11y gate rewrote the two landing forced-colors screenshots, restored with `git restore`.
+- **Links:** the step's one-line check reported `README.md: … missing: https ×7`, because its pattern stops at the `:` of `https://` (M3-80). Checked again with external links skipped: `README.md` 55 relative links, `how-to-validate.md` 6, `test-page-guide.md` 6 and `docs/milestone-3/README.md` 18, none missing. The 7 external links are the template's 4Geeks and contributor links.
+- **`isValidEmail` (17C), run directly:**
+  - true: the 3 sample emails, `a@b.c`, `ana.gomez@mail.co.uk`;
+  - false: `ana@mail.com.`, `ana@mail..com`, `.ana@mail.com`, `ana.@mail.com`, `ana..b@mail.com`, `ana@.mail.com`, `a@b`, `@b.c`, `a@.c`, `a@b.`, `a b@c.d`, `a@@b.c`, the empty string.
+- **Deliberate mistakes:**
+
+  | Mistake | Result |
+  | --- | --- |
+  | a. No experience guard | 3 fail: "17A: NaN, Infinity or negative experience gives 0 experience points …", "17A: a NaN vacancy minimum experience …", "17A: invalid data never throws and frozen inputs stay unchanged" |
+  | b. No skill de-duplication | 3 fail: "17A: a blank required skill is ignored", "17A: a required skill repeated as React, react and ' React ' counts once", "17A: invalid data never throws …" |
+  | c. No rule 7 | 1 fails: "vacancy rule 7: preferredSkills must not repeat a required skill (Docker required, ' docker' preferred)" |
+  | d. `isValidEmail` accepts `..` | 1 fails: "17C: isValidEmail rejects ana@mail.com., ana@mail..com, …" |
+  | Restored | 219 of 219 pass |
+
+- **Walk-through of `test-page-guide.md`** (Chromium through Playwright, port 8081; the first run had four script errors, see below):
+
+  | Step | Expected | Seen | OK |
+  | --- | --- | --- | --- |
+| C1 skills TypeScript, Node.js | 2 of 4 candidates: María González, Carolina Silva | 2 of 4 candidates: María González, Carolina Silva | OK |
+| C2 sort by expected salary, descending | Carolina Silva, María González, Juan Pérez, Test Candidate (invalid data) | Carolina Silva, María González, Juan Pérez, Test Candidate (invalid data) | OK |
+| C3 invalid candidate card | Invalid: expectedSalary must be greater than 0; email must be a valid email address | shown | OK |
+| C4 search (defaults: C-2024-0453, JUAN.PEREZ@email.com, 4200) | Carolina Silva · Juan Pérez · Index 1: María González | Carolina Silva · Juan Pérez · Index 1: María González | OK |
+| C5 salary 5000 | Index -1 (not found) | Index -1 (not found) | OK |
+| R1 Rank candidates | Carolina 100, María 92, Juan 20; 2 High match badges; manual review: Test Candidate with 2 errors | badges 2; scores and review as expected | OK |
+| R2 only high matches | Carolina and María only | Juan hidden | OK |
+| P1 Update report (top 4) | Active 3 · In process 0 · Hired 0 · Inactive 0; 4500 USD; Node.js (2), PostgreSQL (2), React (2), TypeScript (2); 25 %; Screening 1 · Interview 1 · Technical test 0 · Final interview 1 · Offer 0 · Rejected 0 · Hired 1; 42.33 days | all shown | OK |
+| P2 top 2 | Top 2 skills: Node.js (2), PostgreSQL (2) | shown | OK |
+| S1 TechCorp Solutions, 2026-11-05 10:00 UTC, 'password' | 33.33 % of 3 decisions; 100 % (target 40 % or more); 1.5 h (target under 24 h); TK-2026-0001 · Resolved · L1 · Chat: SLA On time; TK-2026-0002 · Open · L2 · Email: SLA Breached; KB-2026-0001: Resetting a password | all shown | OK |
+| S2 Palmera Retail, same time and keyword | 0 % of 0 decisions; 0 % (target 40 % or more); 20 h (target under 24 h); TK-2026-0003 · Open · L1 · Widget: SLA At risk; TK-2026-0004 · Resolved · L2 · Phone: SLA On time; No article found for this client. | all shown | OK |
+| Q1 Tab through the page | every control reached in order, each with a focus ring | 26 controls, in order: True, without a ring: none (date field: 6 extra Tabs for its parts) | OK |
+| Q2 form rows aligned at 1280 px (a11y-gate criterion 9) | equal tops in each row | [[-2904, -2904], [-2672, -2672], [-1785, -1785, -1785], [426, 426, 426]] | OK |
+| Q3 phone width (375 px) | nothing cut off, no sideways scroll | 0 px sideways overflow | OK |
+| Q4 open /BRIEFING.md on 8081 | not found (404) | HTTP 404: | OK |
+| Q4 open /.env on 8081 | not found (404) | HTTP 404: | OK |
+| Console (while using the page) | no errors | none | OK |
+
+- **Edge cases added to the S09 table** (new invalid-value rows):
+
+  | File | Function | Invalid value | Test |
+  | --- | --- | --- | --- |
+  | `transformations.ts` | `getCandidateScoreBreakdown` / `calculateCandidateScore` | NaN, Infinity or negative experience; NaN vacancy experience bounds | "17A: NaN, Infinity or negative experience …", "17A: a NaN vacancy minimum experience …" |
+  | `transformations.ts` | same | NaN, 0 or Infinity expected salary; NaN salary bounds | "17A: NaN, 0 or Infinity expected salary …", "17A: a NaN vacancy salary minimum …" |
+  | `transformations.ts` | same, and `rankCandidatesForVacancy` | repeated or blank required skills; frozen invalid inputs | "17A: a required skill repeated …", "17A: a blank required skill is ignored", "17A: invalid data never throws …" |
+  | `validations.ts` | `validateVacancy` | a preferred skill that repeats a required one | "vacancy rule 7: …" |
+  | `validations.ts` | `isValidEmail` | dots at the edges, `..`, an empty domain part | "17C: isValidEmail rejects …" |
+
+### Problems found and fixed
+
+- M3-78, M3-70, M3-76 and M3-52: fixed (decision 17). M2-15: fixed (rule 16). M3-60: accepted and planned (TEST-03).
+- M3-80: the step's link-check command counts external `https://` links as missing files. Accepted; the relative links were checked separately.
+- In the first browser walk-through, my throwaway script had four errors; the page was right each time:
+  - it clicked the "Search" heading instead of the button;
+  - it cut the test candidate's name differently from its own expected list;
+  - it pressed Tab beyond the last control;
+  - it counted the two 404s of its own `/BRIEFING.md` and `/.env` checks as console errors.
+  - Fixed in the script; the second run is the table above.
+- Seen in the screenshots: the client dropdown cuts "TechCorp Solutions (CL-001, Valencia)" at 1280 px. Cosmetic; recorded as FE-05, not fixed (this step authorises `page.ts` changes only for the new warning labels).
+

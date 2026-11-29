@@ -46,6 +46,8 @@ Case-insensitive and trimmed. In `findTopSkills`, a skill counts once per candid
 
 Exactly one `@`, a non-empty part before it, a `.` after the `@` with characters on both sides, and no spaces.
 
+Tightened by decision 17C (S10c): exactly one `@`; no spaces; the part before the `@` is not empty and does not start or end with `.`; the part after the `@` has at least one `.`; no `..` anywhere; every part of the domain between dots is not empty (so no `.` at the start or end of the domain).
+
 ### 8. Rounding to 2 decimals
 
 `Math.round(value * 100) / 100`.
@@ -174,6 +176,17 @@ Note: `salaryRangeMax` 0 always breaks rule 6 too (or rule 4 when the minimum is
 - **D. Accessibility scope (M3-29):** `.agents/rules/accessibility.md` covers `src/index.html` and `src/page.ts`; the page is an internal English-only tool, so rule 2 (language switcher) does not apply to it; every other rule does.
 - **E. Safe rendering:** the page builds every result with `document.createElement` and `textContent`, never `innerHTML` or inline scripts, and has the same CSP meta as the Milestone 2 site.
 
+### 17. Decision review (developer, 2026-11-29, after the S10b Run 1 audit)
+
+- **A. The score defends itself (M3-78, option A):** `getCandidateScoreBreakdown` never trusts its input, even though data is validated before scoring (15C): defence in depth.
+  - Experience: if `yearsOfExperience`, `minYearsExperience` or `maxYearsExperience` is not a finite number, or `yearsOfExperience` is below 0, the experience part is 0 points with the warning `invalid-experience-data` (no range warning).
+  - Salary: if `expectedSalary`, `salaryRangeMin` or `salaryRangeMax` is not a finite number, or `expectedSalary` is 0 or less, the salary part is 0 points with the warning `invalid-salary-data` (no range warning).
+  - Skills: the required and preferred lists are de-duplicated with `normalizeSkill` (trim and lower case; the first spelling is kept) and blank items are ignored before anything is counted. If no required skill is left, `vacancy-has-no-required-skills` applies.
+  - The two new warnings sit in `ScoreWarning` right before `experience-below-range` and `salary-below-range` and are emitted in that order. Nothing throws. The sample values do not change.
+- **B. The vacancy check rejects the overlap (M3-70, option B):** `validateVacancy` rule 7, `preferredSkills must not repeat a required skill` (trim, any case). The score itself stays as the briefing describes it.
+- **C. A stricter email (M3-76, option A):** decision 7 as tightened above.
+- **D. Small items:** now: the learning-log addendum for S00, S00d and S01 (P5), the stale comment in the memory check (M3-52) and the text of security rule 16 (M2-15). Later (backlog, "Planned"): M3-60 (TEST-03 loop guard), M1-34, M1-32, M1-33.
+
 ## Toolchain (recorded in S01, built in S02)
 
 - A root `tsconfig.json` with `erasableSyntaxOnly` and no `rootDir: "src"`.
@@ -188,10 +201,4 @@ Note: `salaryRangeMax` 0 always breaks rule 6 too (or rule 4 when the minimum is
 
 The three S05 questions were decided on 2026-11-27 (decision 13A–C); the missing must-have warning and the `findTopSkills` spelling were decided in the S05 review (13E, 13G). Decision 14 was approved with the S06 commit, decision 15 with the S07 prompt and decision 16 with the S08 prompt.
 
-Open since the S09 reviews (needs the developer; see the issues log):
-
-| Question | Needed by |
-| --- | --- |
-| M3-70: a skill listed as both required and preferred scores twice. Leave the required skills out when counting preferred points, or reject the overlap in `validateVacancy`? | Decision review |
-| M3-76: `isValidEmail` accepts a domain with a trailing dot or two dots in a row. Make decision 7 stricter, or keep the briefing's "very basic" check? | Decision review |
-| M3-78: the score does not defend against invalid data (NaN experience gets 20 points; repeated required skills count separately). Guard the score itself, or keep "validate before scoring" (decision 15C) as the rule? B3 stays Not met until decided | Decision review |
+The three questions opened by the S09 reviews (M3-70, M3-76, M3-78) were decided in the decision review of 2026-11-29 as decision 17B, 17C and 17A. Nothing is open now.
