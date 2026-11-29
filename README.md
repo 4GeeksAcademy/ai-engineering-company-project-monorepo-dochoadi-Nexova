@@ -17,7 +17,7 @@ Two flagship AI agents, chosen in [`Company-choice.md`](./Company-choice.md):
 
 - **Milestone 1 — Monorepo AI Setup:** merged (PR #1); criteria E1–E9 met.
 - **Milestone 2 — Your Company's Public Website:** merged (PR #2); criteria E1–E30 met.
-- **Milestone 3 — Building Scripts to Automate Tasks:** on `feature/domain-models`: S00–S11, PR open, waiting for the instructor ([report](./docs/milestone-3/report.md), [recap](./docs/milestone-3/recap.md)).
+- **Milestone 3 — Building Scripts to Automate Tasks:** on `feature/domain-models`: S00–S13, PR #3 open, waiting for the instructor ([report](./docs/milestone-3/report.md), [recap](./docs/milestone-3/recap.md)).
 
 Details per milestone: the [Milestone log](./docs/README.md#milestone-log).
 

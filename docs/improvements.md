@@ -152,6 +152,7 @@
 | OPS-02 | Run the checks automatically on GitHub | Every check is run by hand, and there is no CI | A: GitHub Actions on pull requests / B: keep the manual gates | M | High | M3, S00, kickoff report (no `.github/` in the repository) | Open |
 | OPS-03 | Docker, Postgres and a vector store in the Codespace | The first milestone with a database needs them | A: docker-in-docker and compose / B: free hosted services | L | High | M1, `memory-bank/techContext.md` (Infrastructure plan) | Open |
 | OPS-04 | A link and image check for every Markdown file | S10 checked the README's 53 relative links by hand with a one-line script; the docs folders have hundreds more, and a moved file breaks them silently; it must skip external `https://` links (M3-80) | A: a small script in `scripts/` run by the memory or a docs gate (later CI, OPS-02) / B: a check before each milestone's PR | S | Med | M3-S10, README review | Open |
+| OPS-05 | The a11y gate rewrites the forced-colors screenshots on every run | Every gate run leaves a dirty tree (the two landing screenshots differ by a few bytes because of the animations), which breaks the memory check (criterion 5) until they are restored (M3-91) | A: write the screenshot only when the image really changes, or write it to `test-results/` instead of `docs/` / B: keep the required restore step in the guides | S | Med | M3-S13 audit (final audit Run 2) | Planned |
 
 ## Documentation and process
 

@@ -1,6 +1,6 @@
 # Milestone 3 — How to validate it
 
-For an evaluator or the developer: how to check, from a fresh Codespace, that Milestone 3 ("Building Scripts to Automate Tasks") is fully done. Every expected result below was copied from a real run on 2026-11-29 (step S10c). The criteria are those of [`evaluation.md`](./evaluation.md); the test page has its own [step-by-step guide](./test-page-guide.md).
+For an evaluator or the developer: how to check, from a fresh Codespace, that Milestone 3 ("Building Scripts to Automate Tasks") is fully done. Every expected result below was copied from a real run on 2026-11-29 (step S10c; the quick check re-run and corrected in S13). The criteria are those of [`evaluation.md`](./evaluation.md); the test page has its own [step-by-step guide](./test-page-guide.md).
 
 ## 1. Before you start
 
@@ -19,13 +19,11 @@ For an evaluator or the developer: how to check, from a fresh Codespace, that Mi
 | --- | --- | --- |
 | 1 | `npx tsc --noEmit` | no output, exit 0 |
 | 2 | `pnpm test:domain` | `ℹ tests 219`, `ℹ pass 219`, `ℹ fail 0` |
-| 3 | `pnpm test` | `ℹ tests 15` (package), `ℹ tests 15` (site), `ℹ tests 219` (domain), all `fail 0` |
+| 3 | `pnpm test` | First the package tests, one line each, prefixed with the package name (their order can change, because they run in parallel): `packages/shared test: ℹ tests 6`, `uis/website test: ℹ tests 4`, `uis/backoffice test: ℹ tests 5` (15 package tests), each with `fail 0`; then `ℹ tests 15` (site) and `ℹ tests 219` (domain), each with `ℹ fail 0` |
 | 4 | `pnpm demo` | `1. Carolina Silva (C-2024-0453): 100/100  HIGH MATCH`, `2. María González (C-2024-0451): 92/100  HIGH MATCH`, `3. Juan Pérez (C-2024-0452): 20/100`, `Manual review (not scored)` with C-TEST-9001's 2 errors, `average expected salary: 4500 USD`, `fill rate: 25 %`, `average time to hire: 42.33 days` |
 | 5 | `bash .agents/skills/security-gate/check.sh 3` | 8 `PASS` lines, `security-gate passed (no FAIL)` |
-| 6 | `bash .agents/skills/a11y-gate/check.sh 3` | 95 `PASS`, 0 `FAIL`, `a11y-gate passed (no FAIL)` (a few minutes) |
-| 7 | `bash .agents/skills/update-memory-bank/check.sh` | `All 5 criteria passed` |
-
-The accessibility gate rewrites two forced-colors screenshots of the landing pages on every run (the page animations differ slightly); restore them with `git restore docs/milestone-3/a11y/` if you do not want to keep them.
+| 6 | `bash .agents/skills/a11y-gate/check.sh 3`, then (required) `git restore docs/milestone-3/a11y/` | 95 `PASS`, 0 `FAIL`, `a11y-gate passed (no FAIL)` (a few minutes). The gate rewrites the two landing forced-colors screenshots on every run, because the page animations differ slightly; the restore puts them back, so they no longer appear in `git status --short` |
+| 7 | `bash .agents/skills/update-memory-bank/check.sh` (only after the restore of row 6) | `All 5 criteria passed`. Run before the restore, it fails criterion 5, because the two rewritten screenshots count as changes outside `memory-bank/` |
 
 ## 3. Every criterion
 

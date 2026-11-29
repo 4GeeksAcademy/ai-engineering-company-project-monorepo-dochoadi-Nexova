@@ -1187,3 +1187,59 @@ bash .agents/skills/update-memory-bank/check.sh
 - The `/code-review` findings are logged as M3-81 to M3-89 (none fixed here: the prompt forbids `src/` changes). The developer's decision 18 (after the review): M3-81 to M3-88 accepted for a later milestone and planned as backlog CODE-06; M3-89 accepted (the history is never rewritten). Reason: every report, SLA and search function works on data that has passed its validator first (decision 15C: the demo and the test page validate before they compute); decision 17A guarded the score itself because it ranks people; the same guards for the reports, the SLA status and the test-page inputs belong to the milestone that connects real data (the API and the agents). The functions never throw today.
 - My first script for the issues-log rows had a Python syntax error (a string expression inside a literal); nothing was written; fixed and rerun.
 - The a11y gate rewrote `docs/milestone-3/a11y/index-forced-colors.png` and `es-index-forced-colors.png` again; restored with `git restore docs/milestone-3/a11y/`.
+
+### Commit
+
+**Commit:** `2fdabf5` `[M3-S11][E1][E2][E3][E4][E5][E6][E7][E8][E9][E10][E11][E12][E13][E14][E15][E16][E17][E18] docs(milestone-3): add the recap and the final report, and close the evaluation matrix` (recorded in S13). It opened [PR #3](https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo-dochoadi-Nexova/pull/3).
+
+## S13 — Final audit fixes (2026-11-29)
+
+### Delivered
+
+- **The final audit's Run 2** (read-only, after S11 `2fdabf5` opened PR #3): **NOT READY** with 3 documentation FAILs. The code, the 249 tests, a fresh clone, the test page in the browser (every step of the test-page guide), both gates and PR #3 all passed.
+- **The three fixes (documentation only):**
+  - M3-90: `how-to-validate.md` quick check row 3 shows the real `pnpm test` output (one prefixed line per package, then site and domain).
+  - M3-91: row 6 ends with the required `git restore docs/milestone-3/a11y/`, and row 7 runs only after it; the optional wording is gone.
+  - M3-92: the memory bank records S11 as `2fdabf5`, PR #3 open, the audit Run 2 and the next steps.
+- **Records:** `2fdabf5` in the S11 sections; H4 and H5 name PR #3 (H6 stays Pending); M3-90 to M3-92; backlog OPS-05 (the gate rewrites the screenshots; the gate is not changed); `model.md`, the milestone logs and the README progress say S00–S13.
+- No change to `src/`, the tests, the gates, `.devcontainer/`, any config or the M2 site files.
+
+### Commands
+
+```bash
+# The quick check of how-to-validate.md, exactly as written, in order:
+npx tsc --noEmit
+pnpm test:domain
+pnpm test
+pnpm demo
+bash .agents/skills/security-gate/check.sh 3
+bash .agents/skills/a11y-gate/check.sh 3 && git restore docs/milestone-3/a11y/
+bash .agents/skills/update-memory-bank/check.sh
+# The step's checks:
+bash .agents/skills/milestone-recap/check.sh 3
+git diff --stat HEAD -- src .agents .devcontainer package.json pnpm-lock.yaml tsconfig.json tsconfig.page.json index.html application.html es validation.js motion.js tailwind.css BRIEFING.md CONTEXT.md
+git status --short docs/milestone-3/a11y styles.css
+```
+
+### Expected
+
+- Every row of the quick check prints what its "Expected result" says; every exit 0; the protected-files diff is empty; nothing under `docs/milestone-3/a11y` or `styles.css` changed.
+
+### Result
+
+| Quick-check row | Result |
+| --- | --- |
+| 1 `npx tsc --noEmit` | no output, exit 0 |
+| 2 `pnpm test:domain` | `ℹ tests 219`, `ℹ pass 219`, `ℹ fail 0` |
+| 3 `pnpm test` | `packages/shared test: ℹ tests 6`, `uis/website test: ℹ tests 4`, `uis/backoffice test: ℹ tests 5`, each `fail 0`; then `ℹ tests 15` and `ℹ tests 219`, `ℹ fail 0` |
+| 4 `pnpm demo` | Carolina 100/100 HIGH MATCH, María 92/100 HIGH MATCH, Juan 20/100; manual review C-TEST-9001 with its 2 errors; 4500 USD; 25 %; 42.33 days |
+| 5 `security-gate` | 8 PASS, `security-gate passed (no FAIL)`, exit 0 |
+| 6 `a11y-gate`, then the restore | 95 PASS, 0 FAIL, `a11y-gate passed (no FAIL)`, exit 0; the two landing screenshots were rewritten (shown by `git status`) and restored |
+| 7 memory check | `All 5 criteria passed`, exit 0 |
+
+All 7 rows match. The step's own checks are in the hand-over report.
+
+### Problems found and fixed
+
+- The audit's 3 FAILs: M3-90, M3-91, M3-92 (fixed).
+- Row 6 first said `git status --short` is "empty again" after the restore; that holds only on a clean tree, so it now says the screenshots no longer appear in it.

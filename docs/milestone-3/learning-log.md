@@ -896,3 +896,29 @@ These three entries were written before the "Check your understanding" part was 
 - Next: the commit prompt commits, pushes and opens the PR; then the final audit's Run 2; then the developer submits the PR link (H6). The merge (S12) happens only when the developer asks, after the instructor's approval.
 
 **Commit:** `[M3-S11][E1][E2][E3][E4][E5][E6][E7][E8][E9][E10][E11][E12][E13][E14][E15][E16][E17][E18] docs(milestone-3): add the recap and the final report, and close the evaluation matrix`
+
+**Commit hash:** `2fdabf5` (recorded in S13). It opened [PR #3](https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo-dochoadi-Nexova/pull/3).
+
+## S13 — Final audit fixes (2026-11-29)
+
+**What was done**
+- The final audit's second run checked everything again after the PR was opened. The code, the tests, the test page and the PR passed; it found 3 small documentation problems.
+- Fixed them: two rows of the quick check in the validation guide (M3-90, M3-91) and the memory bank, which still said S11 was waiting for approval (M3-92).
+- Ran the quick check again exactly as written, in order: all 7 rows match.
+- Added a backlog idea (OPS-05): the accessibility gate should not rewrite its screenshots on every run.
+
+**How it works**
+- **A guide must be tested by following it exactly.** Each row had been checked on its own, but nobody had run the rows one after another as a reader would. Row 6 changes two screenshots, and row 7 then fails because it sees those changes. Only following the guide step by step, in order, shows that kind of problem.
+- **Expected output must be copied, not summarised.** Row 3 said "tests 15 (package)", which is true in total, but the terminal prints three lines with 6, 4 and 5. A reader comparing what they see with the guide would think something is wrong.
+- **Why the audit caught what the steps missed.** Each step checks its own work. The audit comes afterwards, with fresh eyes and the whole picture: it saw that the memory bank could not know the S11 commit and the PR number while S11 was being written, because both only exist after the commit.
+
+**Check your understanding**
+- *Why did row 7 fail even though the memory bank was fine?* Row 6, the accessibility gate, rewrote two screenshots, and the memory check counts any change outside `memory-bank/` that comes without a memory-bank update; restoring the screenshots first fixes it.
+- *Why can't a step record its own commit hash?* The hash is calculated from the commit's content, so it only exists after the commit; the next step records it.
+- *Why was the gate not changed to stop rewriting the screenshots?* The gates are protected checks; changing one needs explicit permission, so the idea went to the backlog (OPS-05) and the guide got a required restore step instead.
+
+**What I learned**
+- Test instructions the way their reader will use them: in order, from the start, comparing every line.
+- A final audit after the PR is worth it: it checks what only exists at the end (the commit, the PR, the whole history together).
+
+**Commit:** `[M3-S13] docs(milestone-3): fix the quick check in the validation guide and record S11 and PR #3`

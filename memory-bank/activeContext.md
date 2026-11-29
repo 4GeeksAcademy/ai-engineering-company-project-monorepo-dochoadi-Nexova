@@ -17,7 +17,9 @@ Type: status
 - **S06 (`c804a5c`):** the briefing reports (`countCandidatesByStatus`, `calculateAverageSalary`, `findTopSkills`, `calculateVacancyFillRate`) and the KPIs (`countProcessesByStage`, `calculateAverageTimeToHire`, `getSlaStatus`, `calculateL1ResolutionRate`, `calculateAverageResolutionHours`, `calculateOverrideRate`) in `src/utils/transformations.ts`, with `SLA_HOURS` imported from `packages/shared`; the demo's recruitment and per-client blocks; 26 tests.
 - **S07 (`08c0590`):** `src/utils/validations.ts` (`isValidEmail`, `validateCandidate`, `validateVacancy`, `validateSelectionProcess`, `validateClientCompany`, `validateSupportTicket`), `sampleInvalidCandidate`, the demo's validation and manual-review block, 42 tests.
 - **S08 (`061cbed`):** the test page (`src/index.html`, `src/page.ts`, `src/page.css`, `tsconfig.page.json`, `scripts/build-page.mjs`, `pnpm build:page` / `pnpm serve:page` on port 8081, served only from `dist-page/`), the finished demo (every `src/utils/` function), `src/tests/page.test.ts`, a browser check (axe 0, keyboard, 320 px) and three screenshots.
-- **S11 (2026-11-29, staged for approval):** final gates and reviews (no security findings; `/code-review` M3-81 to M3-89 logged, nothing in `src/` changed), `recap.md`, `report.md`, the closed evaluation matrix and the PR description draft. PR open, waiting for the instructor's validation once the commit prompt opens it.
+- **S13 (2026-11-29, staged for approval):** the 3 documentation fixes from the final audit's Run 2 (quick-check rows 3, 6 and 7 in `how-to-validate.md`; this memory bank); M3-90 to M3-92; backlog OPS-05.
+- **Final audit Run 2 (2026-11-29, read-only):** NOT READY with 3 documentation FAILs (fixed by S13); code, tests, test page and PR #3 passed.
+- **S11 (`2fdabf5`):** final gates and reviews (no security findings; `/code-review` M3-81 to M3-89, decision 18), `recap.md`, `report.md`, the closed evaluation matrix; [PR #3](https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo-dochoadi-Nexova/pull/3) opened, OPEN and waiting for the instructor.
 - **S10c (`9452711`):** decision 17 applied (the score guards against invalid data, `validateVacancy` rule 7, the stricter `isValidEmail`, the learning-log addendum, M3-52, M2-15) with 11 tests; `docs/milestone-3/how-to-validate.md` and `docs/milestone-3/test-page-guide.md` (followed step by step in the browser: 17 of 17).
 - **S10b Run 1 (2026-11-29, read-only):** READY FOR THE DECISION REVIEW; no FAIL.
 - **S10 (`9d53933`):** the README finished (M3-56), the records of S09, the plan with S10b and S10c, and the devcontainer: port 8081 forwarded as "Test page" and the `a11y-gate` requirements installed by `post-create.sh` (M3-03).
@@ -29,9 +31,9 @@ Type: status
 
 ## Next steps
 
-1. **PR open, waiting for the instructor's validation.** The S11 commit prompt commits, pushes and opens the PR from `feature/domain-models` to `main`; the coding agent never merges it.
-2. **Next: S10b Run 2:** the final audit again, after the PR is open (it also checks the PR, section G); then the developer submits the PR link on the 4Geeks platform (H6).
-3. **Merge (S12) only when the developer asks**, after the instructor's approval, with "Create a merge commit". Any fix the instructor asks for goes on this branch as `[M3-S13]` and later.
+1. **[PR #3](https://github.com/4GeeksAcademy/ai-engineering-company-project-monorepo-dochoadi-Nexova/pull/3) is open, waiting for the instructor's validation.** The coding agent never merges it.
+2. **Next: the S13 commit, then the developer submits the PR link on the 4Geeks platform (H6)** and waits for the instructor. Instructor fixes go on this branch as `[M3-S14]` and later.
+3. **Merge (S12) only when the developer asks**, after the instructor's approval and at the start of Milestone 4, with "Create a merge commit".
 4. **Decision 18 (2026-11-29):** the S11 `/code-review` findings M3-81 to M3-88 are accepted and planned (backlog CODE-06; the functions work on validated data, the guards come with real data), M3-89 accepted.
 5. **Planned for a later milestone (decision 17D):** M3-60 (TEST-03), M1-32, M1-33, M1-34.
 6. **Every step:** ends staged with a review patch; commit and push only with the developer's commit prompt.
