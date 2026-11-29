@@ -88,3 +88,4 @@ Match score 0–100: skills 40 (capped) · experience 20 · seniority 15 · Engl
 | Quality gates and full re-check | `.agents/skills/security-gate/`, `.agents/skills/a11y-gate/`, `src/tests/quality.test.ts` | S09 | Done ([M3-S09]) |
 | Documentation and devcontainer | `README.md`, `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh` | S10 | Done ([M3-S10]) |
 | Decision review fixes and validation guides | `src/utils/transformations.ts`, `src/utils/validations.ts`, `how-to-validate.md`, `test-page-guide.md` | S10c | Done ([M3-S10c]) |
+| Recap, report and pull request | `docs/milestone-3/recap.md`, `docs/milestone-3/report.md` | S11 | Done ([M3-S11]) |

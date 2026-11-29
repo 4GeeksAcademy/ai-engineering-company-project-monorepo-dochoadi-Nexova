@@ -842,3 +842,57 @@ These three entries were written before the "Check your understanding" part was 
 
 **Commit:** `[M3-S10c][E7][E14][E17] fix(scoring): guard the score against invalid data, tighten the email and vacancy checks, and add the validation guides`
 
+
+**Commit hash:** `9452711` (recorded in S11)
+
+## S11 — Recap, report and pull request (2026-11-29)
+
+**What was done**
+- Ran the final checks on the whole branch: both gates, a security review and a code review. The security review found nothing; the code review found 10 small points, logged as M3-81 to M3-89 for the developer to decide. No code was changed in this step.
+- Wrote the milestone recap ([`recap.md`](./recap.md)) and the final report ([`report.md`](./report.md)).
+- Closed the evaluation matrix: every criterion is met, except H6 (the developer submits the PR link on the 4Geeks platform).
+- Drafted the pull request description (`test-results/review/pr-body.md`, not committed), with the screenshots of the test page.
+- Added the test-page favicon idea to the backlog (FE-06).
+
+**How it works**
+- **A pull request (PR)** asks to bring the branch's commits into `main`. It shows the instructor every change, file by file, with the description on top. It stays open until the instructor validates it, because the instructor checks the milestone before it becomes part of the main project. If they ask for a fix, it goes on the same branch as a new step (`[M3-S13]`), and the PR updates itself. The coding agent never merges it; the developer does, only after approval.
+- **The recap** is for learning. It is written for a classmate (or the developer later) and explains each step, decision and problem, and why. The `milestone-recap` check proves it covers every commit and every criterion.
+- **The report** is for the instructor. It is short: the numbers, each group of criteria with its status and evidence, the decisions, how AI was used and what is still open.
+- **The code-review findings** are recorded, not fixed. The step's prompt forbids changing `src/`, and each fix would change how a function behaves, so the developer decides first.
+
+**Check your understanding**
+- *Why does the PR stay open after it is created?* The instructor must validate the milestone first; only then does the developer merge it with a merge commit.
+- *Who reads the recap and who reads the report?* The recap is for learning (a classmate or the developer). The report is for the instructor, who checks the criteria and evidence.
+- *Why were the code-review findings not fixed here?* Fixing them changes `src/`, which this step does not touch, and each one changes a function's behaviour, so the developer decides.
+
+**Result**
+
+| Check | Result |
+| --- | --- |
+| `security-gate` | exit 0, 8 PASS |
+| `a11y-gate` | exit 0, 95 PASS |
+| `/security-review` | no findings |
+| `/code-review` | 10 findings, logged (M3-81 to M3-89) |
+| `milestone-recap` check | exit 0, 6 of 6 |
+| `npx tsc --noEmit`, `pnpm lint`, `pnpm typecheck`, `pnpm build` | exit 0 |
+| `pnpm test` | 249 tests pass (219 domain) |
+| `pnpm demo` | the same values as before |
+
+**Problems found and fixed**
+- A small script error while adding the issues-log rows (nothing was written; fixed and rerun).
+- The accessibility gate rewrote two screenshots again; they were restored.
+
+**What I learned**
+- A milestone ends with evidence for two readers: a recap to learn from and a report to grade.
+- A review that finds problems late should record them with their options, not rush a fix into a documentation step.
+
+**How to check it yourself**
+- Run `bash .agents/skills/milestone-recap/check.sh 3` (6 PASS).
+- Open [`report.md`](./report.md) and follow a few evidence links.
+- Read the PR draft before approving: it is what the instructor will see first.
+
+**Decisions or open questions**
+- M3-81 to M3-88: accepted for a later milestone (decision 18, backlog CODE-06). The functions work on validated data today; the guards belong to the milestone that connects real data. M3-89 accepted (the history is never rewritten).
+- Next: the commit prompt commits, pushes and opens the PR; then the final audit's Run 2; then the developer submits the PR link (H6). The merge (S12) happens only when the developer asks, after the instructor's approval.
+
+**Commit:** `[M3-S11][E1][E2][E3][E4][E5][E6][E7][E8][E9][E10][E11][E12][E13][E14][E15][E16][E17][E18] docs(milestone-3): add the recap and the final report, and close the evaluation matrix`

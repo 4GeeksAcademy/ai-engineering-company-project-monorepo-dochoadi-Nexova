@@ -1130,3 +1130,60 @@ bash .agents/skills/update-memory-bank/check.sh
   - Fixed in the script; the second run is the table above.
 - Seen in the screenshots: the client dropdown cuts "TechCorp Solutions (CL-001, Valencia)" at 1280 px. Cosmetic; recorded as FE-05, not fixed (this step authorises `page.ts` changes only for the new warning labels).
 
+
+### Commit
+
+**Commit:** `9452711` `[M3-S10c][E7][E14][E17] fix(scoring): guard the score against invalid data, tighten the email and vacancy checks, and add the validation guides` (recorded in S11).
+
+## S11 — Recap, report and pull request (2026-11-29)
+
+### Delivered
+
+- **Final reviews of `main...HEAD`:** both gates (final run), `/security-review` and `/code-review`; results in the "Final run (S11)" parts of [`security.md`](./security.md) and [`accessibility.md`](./accessibility.md).
+- **[`recap.md`](./recap.md)** (the `milestone-recap` skill, 9 sections; `f2ded98` listed by hand, M3-46) and **[`report.md`](./report.md)** (for the instructor, like the Milestone 2 report).
+- **Records:** the evaluation matrix closed (P3 and P5 `Met (S01–S11)`, P4 `Met (S11)`, H1–H3 `Met (S01–S11)`, H4 and H5 met by the PR, H6 pending); issues M3-46 fixed and M3-81 to M3-89 added; FE-06 (test-page favicon) in the backlog; the indexes, milestone logs, root README progress and memory bank updated.
+- **PR description draft:** `test-results/review/pr-body.md` (git-ignored, not committed); title `Milestone 3 — Building Scripts to Automate Tasks`.
+- No change to `src/`, the tests, the gates, `.devcontainer/`, `package.json`, the lockfile, the tsconfigs or the Milestone 2 site files.
+
+### Commands
+
+```bash
+bash .agents/skills/security-gate/check.sh 3
+bash .agents/skills/a11y-gate/check.sh 3 && git restore docs/milestone-3/a11y/
+/security-review main...HEAD ; /code-review medium main...HEAD
+bash .agents/skills/milestone-recap/check.sh 3
+npx tsc --noEmit; pnpm test; pnpm demo; pnpm lint; pnpm typecheck; pnpm build
+sha256sum BRIEFING.md
+git diff --stat HEAD -- src .agents .devcontainer package.json pnpm-lock.yaml tsconfig.json tsconfig.page.json index.html application.html es validation.js motion.js tailwind.css CONTEXT.md
+grep -c "?raw=true" test-results/review/pr-body.md
+bash .agents/skills/update-memory-bank/check.sh
+```
+
+### Expected
+
+- Every command exits 0; the protected-files diff is empty; the BRIEFING hash is `7a2dead9bc59c14c5123534f0357de706cf4e73e76c214da3acb2beb34817a71`; at least 7 `?raw=true` images in the PR draft; every link in the PR draft, the recap and the report points to an existing file.
+
+### Result
+
+| Check | Result |
+| --- | --- |
+| `security-gate` | exit 0, 8 PASS |
+| `a11y-gate` | exit 0, 95 PASS, 0 FAIL, 0 SKIP; the two rewritten forced-colors screenshots restored |
+| `/security-review` | no findings (3 candidates dropped at confidence 1–2 of 10) |
+| `/code-review` (medium) | 10 findings: M3-81 to M3-88 open (needing the developer), M3-89 accepted, one repeats M3-62; none serious, nothing in `src/` changed |
+| `milestone-recap` check | exit 0, 6 of 6 PASS |
+| `npx tsc --noEmit` | exit 0 |
+| `pnpm test` | exit 0: 15 package, 15 site and 219 domain tests, 0 failed |
+| `pnpm demo` | exit 0; Carolina 100, María 92, Juan 20; average salary 4500; fill rate 25 %; time to hire 42.33 days; override 33.33 %; TK-2026-0002 Breached, TK-2026-0003 At risk |
+| `pnpm lint`, `pnpm typecheck`, `pnpm build` | exit 0 each |
+| `BRIEFING.md` SHA-256 | `7a2dead9bc59c14c5123534f0357de706cf4e73e76c214da3acb2beb34817a71` (unchanged) |
+| Protected-files diff | empty |
+| `?raw=true` images in the PR draft | 7 |
+| Links | PR draft: 22 linked files (as `blob/feature/domain-models` URLs, since relative links do not resolve in a PR description), none missing; recap and report relative links, none missing |
+| Memory check | exit 0 |
+
+### Problems found and fixed
+
+- The `/code-review` findings are logged as M3-81 to M3-89 (none fixed here: the prompt forbids `src/` changes). The developer's decision 18 (after the review): M3-81 to M3-88 accepted for a later milestone and planned as backlog CODE-06; M3-89 accepted (the history is never rewritten). Reason: every report, SLA and search function works on data that has passed its validator first (decision 15C: the demo and the test page validate before they compute); decision 17A guarded the score itself because it ranks people; the same guards for the reports, the SLA status and the test-page inputs belong to the milestone that connects real data (the API and the agents). The functions never throw today.
+- My first script for the issues-log rows had a Python syntax error (a string expression inside a literal); nothing was written; fixed and rerun.
+- The a11y gate rewrote `docs/milestone-3/a11y/index-forced-colors.png` and `es-index-forced-colors.png` again; restored with `git restore docs/milestone-3/a11y/`.

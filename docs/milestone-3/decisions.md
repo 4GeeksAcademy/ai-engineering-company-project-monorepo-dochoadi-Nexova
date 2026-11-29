@@ -187,6 +187,11 @@ Note: `salaryRangeMax` 0 always breaks rule 6 too (or rule 4 when the minimum is
 - **C. A stricter email (M3-76, option A):** decision 7 as tightened above.
 - **D. Small items:** now: the learning-log addendum for S00, S00d and S01 (P5), the stale comment in the memory check (M3-52) and the text of security rule 16 (M2-15). Later (backlog, "Planned"): M3-60 (TEST-03 loop guard), M1-34, M1-32, M1-33.
 
+### 18. S11 code-review findings (developer, 2026-11-29, after the S11 code review)
+
+- **A. M3-81 to M3-88 are accepted and planned** (`docs/improvements.md` CODE-06, with DATA-32 and TS-04). Reason: every report, SLA and search function works on data that has passed its validator first (decision 15C: the demo and the test page validate before they compute); decision 17A guarded the score itself because it ranks people; the same guards for the reports, the SLA status and the test-page inputs belong to the milestone that connects real data (the API and the agents). The functions never throw today.
+- **B. M3-89 is accepted:** the history is never rewritten.
+
 ## Toolchain (recorded in S01, built in S02)
 
 - A root `tsconfig.json` with `erasableSyntaxOnly` and no `rootDir: "src"`.
@@ -201,4 +206,4 @@ Note: `salaryRangeMax` 0 always breaks rule 6 too (or rule 4 when the minimum is
 
 The three S05 questions were decided on 2026-11-27 (decision 13A–C); the missing must-have warning and the `findTopSkills` spelling were decided in the S05 review (13E, 13G). Decision 14 was approved with the S06 commit, decision 15 with the S07 prompt and decision 16 with the S08 prompt.
 
-The three questions opened by the S09 reviews (M3-70, M3-76, M3-78) were decided in the decision review of 2026-11-29 as decision 17B, 17C and 17A. Nothing is open now.
+The three questions opened by the S09 reviews (M3-70, M3-76, M3-78) were decided in the decision review of 2026-11-29 as decision 17B, 17C and 17A. The S11 code-review findings were decided as decision 18. Nothing is open now.

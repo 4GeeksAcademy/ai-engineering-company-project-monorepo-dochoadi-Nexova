@@ -17,7 +17,7 @@ Two flagship AI agents, chosen in [`Company-choice.md`](./Company-choice.md):
 
 - **Milestone 1 — Monorepo AI Setup:** merged (PR #1); criteria E1–E9 met.
 - **Milestone 2 — Your Company's Public Website:** merged (PR #2); criteria E1–E30 met.
-- **Milestone 3 — Building Scripts to Automate Tasks:** in progress on `feature/domain-models` (S00–S10c done).
+- **Milestone 3 — Building Scripts to Automate Tasks:** on `feature/domain-models`: S00–S11, PR open, waiting for the instructor ([report](./docs/milestone-3/report.md), [recap](./docs/milestone-3/recap.md)).
 
 Details per milestone: the [Milestone log](./docs/README.md#milestone-log).
 
@@ -49,7 +49,7 @@ _Milestone 3: the internal test page (port 8081) running the domain functions on
 
 ## Current status
 
-This repository is the Nexova Solutions monorepo, built on the 4Geeks template (guide at the end). Milestone 1 ("Monorepo AI Setup", PR #1) and Milestone 2 ("Your Company's Public Website", PR #2) are merged into `main`. Milestone 3 ("Building Scripts to Automate Tasks") is in progress on the branch `feature/domain-models`.
+This repository is the Nexova Solutions monorepo, built on the 4Geeks template (guide at the end). Milestone 1 ("Monorepo AI Setup", PR #1) and Milestone 2 ("Your Company's Public Website", PR #2) are merged into `main`. Milestone 3 ("Building Scripts to Automate Tasks") is on the branch `feature/domain-models`, with its pull request open and waiting for the instructor.
 
 **Current milestone briefing:** [`BRIEFING.md`](./BRIEFING.md) (Milestone 3, "Building Scripts to Automate Tasks": the official 4Geeks file, unmodified). Earlier briefing: [Milestone 2](./docs/milestone-2/BRIEFING.md).
 

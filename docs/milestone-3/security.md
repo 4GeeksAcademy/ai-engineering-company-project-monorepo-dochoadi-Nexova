@@ -57,3 +57,42 @@ Not security issues, recorded in the issues log: M3-70 (a skill in both lists sc
 ### Open items
 
 - SEC-2 (`braces`, accepted) and M1-32 (`minimatch`, moderate, development tools only): unchanged, for the end-of-milestone decision review.
+
+## Final run (S11) — before the pull request (2026-11-29)
+
+Run on `feature/domain-models` at `9452711` (S10c), clean tree, before any S11 change to code (S11 changes only documents).
+
+```text
+security-gate — Milestone 3
+PASS [1] no secret patterns or .env files in tracked files
+PASS [2] no secret patterns in the full git history (git log -p --all)
+PASS [3] no IPv4 addresses (except 127.0.0.1 / 0.0.0.0) or easypanel.host URLs in tracked files
+PASS [4] pnpm audit --audit-level high reports no high or critical vulnerabilities
+PASS [5] static server (site: pnpm build:site, then http-server dist -d false) does not serve /.env /.git/config /.mcp.json /memory-bank/
+PASS [5] static server (test page: pnpm build:page, then http-server dist-page -d false) does not serve /.env /.git/config /.mcp.json /memory-bank/ /src/page.ts /tsconfig.json
+PASS [6] validation.js, src/page.ts and src/utils/*.ts have no innerHTML, outerHTML, insertAdjacentHTML, eval, document.write, localStorage, sessionStorage, fetch or XMLHttpRequest (7 files)
+PASS [7] every site page and the test page have a CSP meta tag and rel="noopener noreferrer" on target="_blank" links (5 pages)
+security-gate passed (no FAIL)
+```
+
+Exit code 0, 8 PASS, 0 FAIL.
+
+### `/security-review` (main...HEAD)
+
+**No findings.** One reviewer read the code files of the whole branch; three candidates were dropped by the false-positive rules (confidence 1–2 of 10):
+
+| Candidate | Why it is not a vulnerability |
+| --- | --- |
+| Sample names, emails and phone numbers compiled into `dist-page/js/` and served on port 8081 | Synthetic data with placeholder domains (`@email.com`, `@nexova.example`); no real person |
+| A selector built from a string in `src/page.ts` (`input[value="…"]`) | The value comes from the constant `AVAILABILITY_ORDER`, never from what the user types |
+| Port 8081 bound to `0.0.0.0` and forwarded by the devcontainer | The server serves only the `dist-page/` allowlist (criterion 5 above); the port stays Private |
+
+Checked and safe: every value on the test page is written with `createElement` and `textContent` (no `innerHTML`, `eval` or inline handlers); the CSP of `src/index.html` (`script-src 'self'`, `connect-src 'none'`, `object-src 'none'`); `scripts/build-page.mjs` copies only `src/index.html` and the font into a freshly emptied `dist-page/`; `serve:page` uses the pinned `http-server@14.1.1` with directory listing off; the domain code and the demo use no file system, network, `process` or dynamic code; the new devcontainer line installs a pinned requirements file; the gate scripts use only constants and repository paths; no secret patterns in the added lines.
+
+### `/code-review` (main...HEAD, medium)
+
+Ten findings, none a security issue and none serious (each needs data that the validators already reject, or a field left empty on the internal page). Nothing in `src/` was changed, as the S11 prompt requires: M3-81 to M3-88 are open and need the developer, M3-89 is accepted, and one finding is M3-62 again. See [`issues-log-m3.md`](./issues-log-m3.md).
+
+### Open items
+
+- SEC-2 (`braces`, accepted) and M1-32 (`minimatch`, moderate, development tools only): planned for a later milestone (decision 17D); `pnpm audit --audit-level high` still passes (criterion 4).

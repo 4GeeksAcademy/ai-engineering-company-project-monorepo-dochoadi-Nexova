@@ -88,3 +88,38 @@ The first run of this mistake printed the form's name as `<Node>` (M3-68: a fiel
 ### Findings
 
 None open for accessibility. M3-67 (fixed in S08) now has an automatic check (criterion 9).
+
+## Final run (S11) — before the pull request (2026-11-29)
+
+Run on `feature/domain-models` at `9452711` (S10c), before any S11 change (S11 changes only documents). The test-page part of the output:
+
+```text
+PASS [1] test-page/index.html @375px: axe: 0 serious or critical violations
+PASS [2] test-page/index.html @375px: lang set and correct, exactly one h1, no skipped heading levels
+PASS [3] test-page/index.html @375px: every img has a non-empty alt, or alt="" with aria-hidden (0 images)
+PASS [4] test-page/index.html @375px: every form control has an associated label (16 controls)
+PASS [5] test-page/index.html @375px: Tab reaches every interactive element in DOM order with a visible focus style (26 elements)
+PASS [1] test-page/index.html @768px: axe: 0 serious or critical violations
+PASS [2] test-page/index.html @768px: lang set and correct, exactly one h1, no skipped heading levels
+PASS [3] test-page/index.html @768px: every img has a non-empty alt, or alt="" with aria-hidden (0 images)
+PASS [4] test-page/index.html @768px: every form control has an associated label (16 controls)
+PASS [5] test-page/index.html @768px: Tab reaches every interactive element in DOM order with a visible focus style (26 elements)
+PASS [1] test-page/index.html @1280px: axe: 0 serious or critical violations
+PASS [2] test-page/index.html @1280px: lang set and correct, exactly one h1, no skipped heading levels
+PASS [3] test-page/index.html @1280px: every img has a non-empty alt, or alt="" with aria-hidden (0 images)
+PASS [4] test-page/index.html @1280px: every form control has an associated label (16 controls)
+PASS [5] test-page/index.html @1280px: Tab reaches every interactive element in DOM order with a visible focus style (26 elements)
+PASS [9] test-page/index.html @1280px: form fields in the same row start at the same height (4 rows of 2+ fields)
+PASS [6] test-page/index.html @320px: reflow: no horizontal scroll at 320px
+PASS [7] test-page/index.html reduced-motion: prefers-reduced-motion: reduce leaves no running CSS animations
+PASS [8] test-page/index.html forced-colors: forced-colors screenshot saved for manual review — docs/milestone-3/a11y/test-page/index-forced-colors.png
+a11y-gate passed (no FAIL)
+```
+
+Totals: 95 PASS (19 per page for the 4 site pages and the test page), 0 FAIL, 0 SKIP, exit code 0. Criterion 9 found 2 rows on each form page of the site (`application.html`, `es/application.html`), 0 on the two landing pages and 4 on the test page.
+
+The gate rewrites the site's forced-colors screenshots on every run (`docs/milestone-3/a11y/index-forced-colors.png` and `es-index-forced-colors.png` changed by a few bytes); they were restored with `git restore docs/milestone-3/a11y/`, so the committed screenshots are the reviewed ones.
+
+### Findings
+
+None open for accessibility. The `/code-review` nit M3-87 (an empty salary field searches for 0) is about the page's behaviour, not its accessibility: the field keeps its label and hint.

@@ -20,6 +20,7 @@
 | FE-03 | A bundler for browser code | `tsc` emits one file per module (11 requests), and a future UI may need npm packages in the browser | A: esbuild or Vite when a real UI arrives / B: keep `tsc` while the page stays an internal tool | M | Low | M3-S08, test page | Open |
 | FE-04 | A shared UI package for the brand components | The test page repeats the Milestone 2 field, button and focus classes by hand | A: a `packages/ui` with the class sets (or components) / B: keep copying from the site | M | Med | M3-S08, test page | Open |
 | FE-05 | Show the whole client name in the test page's client dropdown | At 1280 px the option "TechCorp Solutions (CL-001, Valencia)" is cut to "TechCorp Solutions (CL-001, V…" inside the select (seen in `guide-support.png`) | A: a shorter option text (name only) with the id and office shown below / B: a wider field | S | Low | M3-S10c, test-page guide screenshots | Open |
+| FE-06 | Give the test page a favicon | The test page has no favicon: the browser asks for `/favicon.ico` on port 8081 and the server answers 404, so the console and the server log show a 404 and the tab has no icon | A: `scripts/build-page.mjs` copies the M2 favicon from `assets/` into `dist-page/` and `src/index.html` gets `<link rel="icon">` / B: leave it, it is an internal page | S | Low | Developer, M3-S11 | Planned |
 
 ## Visual design
 
@@ -43,6 +44,7 @@
 | CODE-03 | One shared `normalizeSkill` helper | It is written twice (`collections.ts`, `transformations.ts`); two copies can drift | A: export it from `levels.ts` or a small `skills.ts` (then the demo must use it too) / B: keep both | S | Low | M3-S09, independent review | Open |
 | CODE-04 | Split `transformations.ts` | It holds scoring, recruitment reports and support KPIs (about 290 lines) | A: `scoring.ts`, `reports.ts`, `support.ts` re-exported from `transformations.ts` (the briefing names that file) / B: keep one file | M | Low | M3-S09, independent review | Open |
 | CODE-05 | Read-only company data in `packages/shared` | `supportSla` is a plain object; `SLA_HOURS` reads it once, but nothing stops a change at run time | A: `as const` or `Object.freeze` on the shared data (a `packages/shared` change) / B: keep it | S | Low | M3-S09, independent review | Open |
+| CODE-06 | Robustness guards for reports, SLA and the test page (M3-81 to M3-88) | The reports, `getSlaStatus`, `validateVacancy` rule 3, `scoreExperience` (min > max) and the test-page salary field trust data that the validators already reject; when real data arrives (the API and the agents) an invalid date or salary could give `NaN` or a wrong SLA status instead of a clear result. The blank-skill filter and the fixed-locale sort are already DATA-32 and TS-04 | A: guard each function like decision 17A (invalid input gives 0 or a clear status, with a test) / B: keep validate-first and document that these functions take validated data | S–M | Med | M3-S11 code review, decision 18 | Planned |
 
 ## HTML
 

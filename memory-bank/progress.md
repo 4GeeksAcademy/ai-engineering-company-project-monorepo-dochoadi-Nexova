@@ -4,7 +4,7 @@ Type: status
 
 ## Current state
 
-**Milestone 3 ("Building Scripts to Automate Tasks") is in progress** on the branch `feature/domain-models`: S00 to S10 done (S10 committed as `9d53933`), the final audit's Run 1 (READY FOR THE DECISION REVIEW), the decision review (decision 17) and S10c (staged for approval); next S11 (recap, report and PR), then the audit's Run 2.
+**Milestone 3 ("Building Scripts to Automate Tasks") is in progress** on the branch `feature/domain-models`: S00 to S11 done (S10c committed as `9452711`; S11 staged for approval: the recap, the report, the closed evaluation matrix and the PR description). PR open, waiting for the instructor's validation once the S11 commit prompt opens it; next the final audit's Run 2 (S10b), the developer submits the PR link on the 4Geeks platform (H6), and the merge (S12) only when the developer asks, after the instructor's approval.
 
 **Milestone 2 ("Your Company's Public Website") is complete and merged** into `main` on 2026-11-16 as `ee14825` (PR #2). The instructor approved Milestone 2 through the 4Geeks platform before the 2026-11-16 merge; the developer chose not to comment in the PR. It does not block Milestone 3.
 
@@ -84,11 +84,12 @@ Type: status
 - **2026-11-29 — S10 (`M3-S10`):** README finished (M3-56): progress S00–S10, the Milestone 3 row rewritten, the test-page screenshot, the two gate commands, the "Test page" port, `pnpm test` with the domain tests, and `docker-compose.yml` marked "not created yet" in the template guide (M3-79); 53 relative links, none missing. Plan: S10b (final audit, read-only, twice) and S10c (decision-review fixes and `how-to-validate.md`) added. Devcontainer: port 8081 forwarded as "Test page"; `post-create.sh` installs the `a11y-gate` requirements (M3-03). S09 recorded as `de8366c`. No code, test, gate, config or site change. (S09 was committed as `de8366c`.)
 - **2026-11-29 — Final audit Run 1 (S10b, read-only):** READY FOR THE DECISION REVIEW; no FAIL; open items M3-70, M3-76, M3-78 (B3) and the learning-log questions for S00–S01.
 - **2026-11-29 — S10c (`M3-S10c`):** decision 17 from the developer's decision review: the score defends itself against invalid data (`invalid-experience-data`, `invalid-salary-data`, de-duplicated and non-blank skills; M3-78, B3 Met), `validateVacancy` rule 7 (M3-70), a stricter `isValidEmail` (M3-76), the learning-log addendum (P5), the memory-check comment (M3-52) and security rule 16 (M2-15); 11 new tests (219 domain, 249 in total), 4 deliberate mistakes caught; the sample values unchanged. New `docs/milestone-3/how-to-validate.md` and `test-page-guide.md` (17 of 17 steps confirmed in the browser, 4 guide screenshots). M3-80 (the link-check command) accepted; FE-05 in the backlog. (S10 was committed as `9d53933`.)
+- **2026-11-29 — S11 (`M3-S11`):** final run of both gates (security 8 PASS, a11y 95 PASS, exit 0), `/security-review` (no findings) and `/code-review` (10 findings: M3-81 to M3-88 accepted for a later milestone and M3-89 accepted by decision 18, one repeats M3-62; nothing in `src/` changed); `docs/milestone-3/recap.md` (recap check 6 of 6, `f2ded98` listed by hand, M3-46 fixed) and `docs/milestone-3/report.md`; the evaluation matrix closed (P3–P5 and H1–H5 met, H6 pending); the PR description drafted (git-ignored); FE-06 (test-page favicon) in the backlog. (S10c was committed as `9452711`.)
 
 ## Pending
 
-- Milestone 3: S11 (recap, report and PR), the final audit's Run 2, then the merge only when the developer asks, after the instructor's approval.
-- The end-of-milestone decision review, before the Milestone 3 recap and PR.
+- Milestone 3: the S11 commit and PR (commit prompt), the final audit's Run 2, the PR link on the 4Geeks platform (H6), then the merge (S12) only when the developer asks, after the instructor's approval. Any fix the instructor asks for goes on this branch as `[M3-S13]` and later.
+- The S11 `/code-review` findings M3-81 to M3-88: accepted for a later milestone (decision 18), planned as backlog CODE-06.
 - Authentication for the backoffice (open question in `activeContext.md`).
 - Confirm the real public contact email (open question in `activeContext.md`). The office photos were confirmed by the developer on 2026-10-23.
 - The development-infrastructure step (Docker, Postgres + pgvector) moves to the first milestone that needs a database.
