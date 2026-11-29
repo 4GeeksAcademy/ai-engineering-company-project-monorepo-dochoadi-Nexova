@@ -17,7 +17,7 @@ Two flagship AI agents, chosen in [`Company-choice.md`](./Company-choice.md):
 
 - **Milestone 1 — Monorepo AI Setup:** merged (PR #1); criteria E1–E9 met.
 - **Milestone 2 — Your Company's Public Website:** merged (PR #2); criteria E1–E30 met.
-- **Milestone 3 — Building Scripts to Automate Tasks:** in progress on `feature/domain-models` (S00–S09 done).
+- **Milestone 3 — Building Scripts to Automate Tasks:** in progress on `feature/domain-models` (S00–S10 done).
 
 Details per milestone: the [Milestone log](./docs/README.md#milestone-log).
 
@@ -43,6 +43,10 @@ _Milestone 2: the talent pool form with its real-time validation errors._
 
 _Milestone 3: the data model (3 briefing entities, 6 extensions)._
 
+![Nexova domain functions test page at 1280 pixels wide: candidate filters and search, the ranking with High match badges and manual review, the recruitment report and one client's support numbers](./docs/milestone-3/screenshots/test-page-desktop.png)
+
+_Milestone 3: the internal test page (port 8081) running the domain functions on the sample data._
+
 ## Current status
 
 This repository is the Nexova Solutions monorepo, built on the 4Geeks template (guide at the end). Milestone 1 ("Monorepo AI Setup", PR #1) and Milestone 2 ("Your Company's Public Website", PR #2) are merged into `main`. Milestone 3 ("Building Scripts to Automate Tasks") is in progress on the branch `feature/domain-models`.
@@ -56,7 +60,7 @@ This repository is the Nexova Solutions monorepo, built on the 4Geeks template (
 | Corporate website | [`uis/website/`](./uis/website/README.md) | Public landing page, Next.js 16, port **3000**. |
 | Backoffice | [`uis/backoffice/`](./uis/backoffice/README.md) | Internal operations overview, Next.js 16, port **3001**, no authentication yet. |
 | Public website (Milestone 2) | repo root (`index.html`, `application.html`, `es/`) | The official public site of the brief: landing page and talent pool form, EN + ES, port **8080** (see "Public website" below). |
-| Domain utilities (Milestone 3, in progress) | root `src/` (from S02) | TypeScript models and pure functions for candidate scoring, vacancy matching and support KPIs ([model](./docs/milestone-3/model.md)). So far (S06): the domain types, the English and seniority ladders, the sample data, the search functions, the filters and sorts, the explainable match score with its warnings and the ranking, the recruitment reports and support KPIs (SLA status, L1 rate), the business-rule validations (invalid data goes to manual review), the Tailwind test page (`pnpm serve:page`, port 8081), and their tests. |
+| Domain utilities (Milestone 3, in progress) | root `src/` (from S02) | TypeScript models and pure functions for candidate scoring, vacancy matching and support KPIs ([model](./docs/milestone-3/model.md)). It now has the domain models and sample data, search, filters and sorts, the explained match score and ranking, recruitment reports and support KPIs (SLA status, L1 rate), business-rule validations with manual review, and an internal Tailwind test page (`pnpm serve:page`, port 8081), all with tests. Since S09, both quality gates also cover the domain code and the test page. |
 | Shared package | [`packages/shared/`](./packages/shared/README.md) | `@repo/shared-types`: Nexova company data, types and the brand tokens (`styles/tokens.css`), defined once and imported by both UIs. |
 | Coding-agent configuration | [`AGENTS.md`](./AGENTS.md), [`.agents/`](./.agents/skills/README.md), [`memory-bank/`](./memory-bank/) | Operating protocol, rules with explicit scope, skills, and the persistent project memory. `CLAUDE.md` loads `AGENTS.md` for Claude Code. |
 
@@ -74,11 +78,13 @@ npx tsc --noEmit      # Milestone 3: type-check src/ (same as pnpm typecheck:dom
 pnpm test:domain      # Milestone 3: the domain tests in src/tests/
 pnpm demo             # Milestone 3: validate, then print the ranking, manual review, reports and each client's support KPIs
 pnpm serve:page       # Milestone 3: build the test page into dist-page/ and serve it on port 8081
+bash .agents/skills/security-gate/check.sh 3   # security gate: secrets, audit, safe servers (site and test page), unsafe APIs, CSP
+bash .agents/skills/a11y-gate/check.sh 3       # accessibility gate (WCAG 2.2 AA): the 4 site pages and the test page, 9 criteria
 ```
 
 `pnpm lint`, `pnpm typecheck` and `pnpm build` run the other checks across the workspace.
 
-**Milestone 3 test page:** run `pnpm serve:page`, then open port **8081** (in Codespaces: the **Ports** tab, globe icon next to 8081; keep the port **Private**). It is an internal English-only page that runs the domain functions on the sample data. Only the git-ignored `dist-page/` copy is served, never the repository root.
+**Milestone 3 test page:** run `pnpm serve:page`, then open port **8081** (in Codespaces: the **Ports** tab, globe icon next to 8081, which the devcontainer forwards with the label "Test page"; keep the port **Private**). It is an internal English-only page that runs the domain functions on the sample data. Only the git-ignored `dist-page/` copy is served, never the repository root.
 
 **Milestone documentation:** [`docs/milestone-1/`](./docs/milestone-1/README.md), [`docs/milestone-2/`](./docs/milestone-2/README.md) and [`docs/milestone-3/`](./docs/milestone-3/README.md), summarised in the [Milestone log](./docs/README.md#milestone-log). Each has its evaluation matrix, verification guide, learning log and issues log.
 
@@ -120,7 +126,7 @@ What each part does:
 **Run the tests:**
 
 ```bash
-pnpm test        # package tests (shared, website, backoffice) and the site tests
+pnpm test        # package tests (shared, website, backoffice), the site tests and the Milestone 3 domain tests
 pnpm test:site   # only the site tests: tests/site/validation.test.cjs (every validation rule and message)
 ```
 
@@ -167,7 +173,7 @@ Read the linked `README.md` inside each folder before you start coding there.
 | Path                         | Purpose                                                                   | What you do here                                                                                              |
 | ---------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [`CONTEXT.md`](./CONTEXT.md) | Single source of truth for your company (Brasaland, TrackFlow, or Nexova) | **First step:** copy your assigned company briefing here so every app, agent, and prompt uses the same domain |
-| `docker-compose.yml`         | Local dev orchestration for the whole stack                               | Keep at repo root — wires `services/`, databases, and other containers from one place                         |
+| `docker-compose.yml`         | Local dev orchestration for the whole stack (not created yet: planned for the first milestone that needs a database) | Keep at repo root — wires `services/`, databases, and other containers from one place                         |
 | `README.md`                  | This guide                                                                | Orientation — you are here                                                                                    |
 
 #### `uis/` — user interfaces
@@ -369,7 +375,7 @@ Is it a CLI tool with its own package?     → internal/
 ai-engineering-company-project-monorepo/
 ├── README.md                # This guide
 ├── CONTEXT.md                 # ← Replace with your company briefing
-├── docker-compose.yml         # ← Local dev orchestration (repo root)
+├── docker-compose.yml         # ← Local dev orchestration (repo root; not created yet)
 ├── uis/                       # Frontends (website, backoffice, dashboards)
 ├── services/                  # Centralized FastAPI company API
 ├── data/

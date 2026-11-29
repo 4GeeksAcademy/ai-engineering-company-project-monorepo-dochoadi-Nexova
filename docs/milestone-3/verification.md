@@ -958,3 +958,68 @@ Other observations, recorded in the backlog: the duplicated `normalizeSkill` (CO
 - M3-72 to M3-75: the four small review fixes.
 - Needs the developer: M3-70, M3-76, M3-78. Accepted: M3-71, M3-77.
 
+### Commit
+
+- `de8366c` `[M3-S09][E8][E10][E11][E12][E16][E17][E18] chore(quality): extend the gates to the domain code and test page and re-check every criterion` (recorded in S10).
+
+## S10 — Documentation and devcontainer (2026-11-29)
+
+### Delivered
+
+- **Kickoff findings closed:** S09 recorded as committed (`de8366c`) in the memory bank, this guide and the learning log.
+- **Plan:** the steps S10b (final audit, read-only, run twice) and S10c (the decision-review fixes and `docs/milestone-3/how-to-validate.md`) added to the evaluation matrix and the memory bank.
+- **`README.md` finished (M3-56), one line per change:**
+  - "Progress": Milestone 3 "S00–S10 done".
+  - "What exists", Milestone 3 row: the stale "So far (S06)" replaced by what exists now (models, search, filters and sorts, explained score and ranking, reports and support KPIs, validations with manual review, the test page), and that both gates cover the domain code and the test page since S09.
+  - "Screenshots": the test page (`docs/milestone-3/screenshots/test-page-desktop.png`) after the model image, with alt text and its caption.
+  - "How to run it": the two gate commands, each with a comment.
+  - Test page note: port 8081 is forwarded by the devcontainer with the label "Test page"; "keep the port Private" kept.
+  - "Run the tests": `pnpm test` also runs the Milestone 3 domain tests (the old comment left them out).
+  - Template guide (M3-79): `docker-compose.yml` is marked "not created yet" in the root-files table and the repository tree; it does not exist.
+- **Milestone log:** the S10 line in `docs/README.md` and `docs/README.es.md`.
+- **Devcontainer (the last task, no rebuild):**
+  - `devcontainer.json`: port 8081 forwarded, label "Test page";
+  - `post-create.sh`: installs the `a11y-gate` requirements after Playwright (M3-03).
+
+### Commands
+
+```bash
+node -e "JSON.parse(require('fs').readFileSync('.devcontainer/devcontainer.json','utf8')); console.log('devcontainer JSON OK')"
+node -p "const d=require('./.devcontainer/devcontainer.json'); JSON.stringify([d.forwardPorts, d.portsAttributes['8081']])"
+bash -n .devcontainer/post-create.sh && echo "post-create syntax OK"
+python -m pip install --user -r .agents/skills/a11y-gate/requirements.txt | tail -1
+node -e "<README link check: every ](./…) path exists>"
+npx tsc --noEmit; pnpm test; pnpm demo; pnpm lint; pnpm typecheck; pnpm build
+bash .agents/skills/security-gate/check.sh 3
+bash .agents/skills/a11y-gate/check.sh 3
+git diff --stat HEAD -- src package.json pnpm-lock.yaml tsconfig.json tsconfig.page.json tsconfig.base.json .agents index.html application.html es validation.js motion.js tailwind.css BRIEFING.md CONTEXT.md
+git diff HEAD -- .devcontainer
+bash .agents/skills/update-memory-bank/check.sh
+```
+
+### Expected
+
+- Every exit 0. The link check prints "missing: none". `forwardPorts` ends with `8080,8081`, and the 8081 label is "Test page".
+- No code, test, gate, config or site change. The `.devcontainer` diff has only the port, the label and the install line. `styles.css` unchanged.
+
+### Result
+
+- **Devcontainer checks:**
+  - "devcontainer JSON OK";
+  - `[[3000,3001,8000,5678,8080,8081],{"label":"Test page"}]`;
+  - "post-create syntax OK";
+  - the install line, run once by hand: "Requirement already satisfied: axe-playwright-python==0.1.8 …" for every package, exit 0. No rebuild.
+- **README link check:** "53 links, missing: none", exit 0.
+- **Code checks:** `npx tsc --noEmit`, `pnpm test` (15 package, 15 site, 208 domain), `pnpm demo`, `pnpm lint`, `pnpm typecheck` and `pnpm build` all exit 0.
+- **Gates:** `security-gate` 8 PASS, exit 0. `a11y-gate` 95 PASS, 0 FAIL, 0 SKIP, exit 0; criterion 9 still passes (2 rows on each site form page, 4 on the test page).
+- **Protected files:** the code, test, gate, config and site diff is empty.
+- **`.devcontainer` diff:** `forwardPorts` gains `8081` (one changed line), the `8080` label line gains a comma, the `8081` label line, and the install line in `post-create.sh`.
+- **Screenshots and `styles.css`:** the a11y gate rewrote `docs/milestone-3/a11y/index-forced-colors.png` and `es-index-forced-colors.png`. They differ slightly on every run because of the landing animations, and no page changed in this step, so both were restored with `git restore`. `styles.css` is unchanged.
+
+### Problems found and fixed
+
+- M3-03: fixed (`post-create.sh` installs axe).
+- M3-56: fixed (the README reviewed).
+- M3-79: the template guide claimed a `docker-compose.yml` that does not exist; corrected.
+- Kickoff findings 1 and 2 closed (S09's status and hash).
+

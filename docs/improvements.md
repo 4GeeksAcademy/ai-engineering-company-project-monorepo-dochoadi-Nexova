@@ -148,6 +148,7 @@
 | OPS-01 | A stable preview address | The Codespaces URL is temporary and stops with the Codespace | A: keep Codespaces / B: a free static host | M | Med | M2, S09, `docs/milestone-2/performance.md` | Open |
 | OPS-02 | Run the checks automatically on GitHub | Every check is run by hand, and there is no CI | A: GitHub Actions on pull requests / B: keep the manual gates | M | High | M3, S00, kickoff report (no `.github/` in the repository) | Open |
 | OPS-03 | Docker, Postgres and a vector store in the Codespace | The first milestone with a database needs them | A: docker-in-docker and compose / B: free hosted services | L | High | M1, `memory-bank/techContext.md` (Infrastructure plan) | Open |
+| OPS-04 | A link and image check for every Markdown file | S10 checked the README's 53 relative links by hand with a one-line script; the docs folders have hundreds more, and a moved file breaks them silently | A: a small script in `scripts/` run by the memory or a docs gate (later CI, OPS-02) / B: a check before each milestone's PR | S | Med | M3-S10, README review | Open |
 
 ## Documentation and process
 

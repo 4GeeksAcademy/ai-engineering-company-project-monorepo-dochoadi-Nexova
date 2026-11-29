@@ -704,3 +704,57 @@ What was done in each step, in plain words.
 
 **Commit:** `[M3-S09][E8][E10][E11][E12][E16][E17][E18] chore(quality): extend the gates to the domain code and test page and re-check every criterion`
 
+**Commit hash:** `de8366c` (recorded in S10)
+
+## S10 — Documentation and devcontainer (2026-11-29)
+
+**What was done**
+- Finished the README, the project's front page:
+  - the progress is now up to date;
+  - the Milestone 3 description says what really exists;
+  - there is a picture of the test page;
+  - it has the two quality-check commands;
+  - one false line about a file that doesn't exist was corrected.
+- Added the remaining steps to the plan: S10b, a final audit, then your decision review, then S10c, the fixes plus a validation guide.
+- Changed the Codespace setup (the devcontainer):
+  - port 8081 opens with the name "Test page";
+  - the accessibility tool is installed automatically.
+- Recorded S09's saved-step code (`de8366c`).
+
+**How it works**
+- **The devcontainer:** a recipe for the computer the Codespace runs on: which Node and Python versions, which tools, which ports. Each rebuild creates a fresh computer from it, so everyone gets the same environment.
+- **Forwarding a port:** a program inside the Codespace, such as the test page on port 8081, runs on a remote machine. Your browser can't see it until GitHub "forwards" the port, which creates a private link to it in the Ports tab. Listing 8081 in the devcontainer makes that link appear on its own, with the name "Test page".
+- **Why exact versions are installed:** `post-create.sh` runs once after each rebuild. It installs `axe-playwright-python==0.1.8`, the exact version written in the gate's `requirements.txt`, so the accessibility gate gives the same results everywhere. Before this step, a fresh Codespace had Playwright but no axe. The accessibility gate would have stopped with "Python tools missing" until someone installed it by hand (M3-03, found in the first kickoff).
+- **Why the README comes first:** it is the first page GitHub shows. An evaluator reads it to learn what the project is, what is done and how to run it. A wrong line, such as an old status or a file that doesn't exist, makes them doubt everything else, so every link and claim was checked against the real repository.
+
+**Check your understanding**
+1. *The test page runs on port 8081 in the Codespace. Why do we need port forwarding to see it?* The page runs on a remote machine; forwarding creates the link your browser uses to reach it.
+2. *What would happen to the accessibility gate after a rebuild without the new setup line?* It would stop with "Python tools missing", because axe would not be installed.
+3. *Why check every link in the README?* A broken link or a false claim on the first page makes the whole project look unreliable to an evaluator.
+
+**Result**
+- README: 53 relative links, none missing.
+- Devcontainer: valid JSON, port 8081 "Test page", the setup script's syntax OK; the new install line run once: "Requirement already satisfied".
+- Type check, tests (238), demo, lint and build pass; security gate 8 PASS; accessibility gate 95 PASS with criterion 9 still passing.
+- No code, test, check or website file changed.
+
+**Problems found and fixed**
+- M3-03: the accessibility tool is now installed by the setup script.
+- M3-56: the README is finished.
+- M3-79: the README's template part claimed a `docker-compose.yml` file that doesn't exist yet; corrected.
+
+**What I learned**
+- A Codespace is rebuilt from a recipe, so anything installed by hand disappears unless the recipe installs it too.
+- The first page of a project deserves the same checking as the code.
+
+**How to check it yourself**
+- After the commit, open the README on GitHub and scroll to "Screenshots": the test page is the last picture.
+- Open `.devcontainer/devcontainer.json`: 8081 is in `forwardPorts`, with the label "Test page".
+- After the next rebuild (not now), the Ports tab shows "Test page" when `pnpm serve:page` runs.
+
+**Decisions or open questions**
+- Still open for the decision review: M3-70, M3-76, M3-78 (B3).
+- Next: S10b, the final audit (read-only, run twice); then the decision review with you; then S10c.
+
+**Commit:** `[M3-S10] docs(milestone-3): finish the README and records, forward port 8081 and install axe in the devcontainer`
+

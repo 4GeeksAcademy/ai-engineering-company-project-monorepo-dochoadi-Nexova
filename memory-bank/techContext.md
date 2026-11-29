@@ -84,7 +84,7 @@ Type: technical
 - **Guard tests:** `briefingConformance.test.ts` compares `models.ts` with the code blocks of `BRIEFING.md` through the TypeScript compiler API (field names, order, types, union values); `noAny.test.ts` fails on any `any` type under `src/`; `sampleData.test.ts` checks the briefing sample value by value and every reference in the extra data.
 - **Quality test and gates (S09):** `src/tests/quality.test.ts` checks `src/utils/` for purity (no `new Date()`, `Date.now`, `Math.random`, `console`, Node `process`, top-level `let`/`var`) and explicit return types on exported functions. `security-gate` covers `dist-page/`, `src/page.ts`, `src/utils/*.ts` and `src/index.html`; `a11y-gate` builds and serves `dist-page/` and runs all 9 criteria on the test page (`a11y_check.py --label test-page`), with criterion 9 (form-row alignment at 1280 px) on every page.
 - **Shared SLA:** imported with a relative `.ts` path from `packages/shared/company.ts` (S06); the S08 page build emits it as `dist-page/js/packages/shared/company.js` (M3-35). The base config has only `lib: ["ES2022"]`; the root `tsconfig.json` adds the DOM lib for the page (M3-58, S08).
-- **Test page (S08, decision 16):** `src/index.html` (English, the Milestone 2 CSP, results in `aria-live` areas), `src/page.ts` (DOM code that only calls the domain functions; `createElement`/`textContent`, never `innerHTML`) and `src/page.css` (`@import "../tailwind.css"` plus `@source` for the page). `pnpm build:page` = `node scripts/build-page.mjs` (deletes `dist-page/` and copies only `src/index.html` and the font to `dist-page/assets/fonts/`, the path the CSS asks for) `&& tsc -p tsconfig.page.json` (ES modules into `dist-page/js/`, `rootDir` the repo root, `rewriteRelativeImportExtensions`, `lib` ES2022 + DOM, no Node types) `&& tailwindcss -i src/page.css -o dist-page/page.css --minify`. `pnpm serve:page` = `pnpm build:page && npx http-server@14.1.1 dist-page -p 8081 -a 0.0.0.0 -d false -c-1`. `dist-page/` is git-ignored and is the only folder served (SEC-1). The root `tsconfig.json` has `lib: ["ES2022", "DOM"]`, so `npx tsc --noEmit` also checks `page.ts`; `tsconfig.base.json` is unchanged. Port 8081 is not yet in `.devcontainer/` (S10).
+- **Test page (S08, decision 16):** `src/index.html` (English, the Milestone 2 CSP, results in `aria-live` areas), `src/page.ts` (DOM code that only calls the domain functions; `createElement`/`textContent`, never `innerHTML`) and `src/page.css` (`@import "../tailwind.css"` plus `@source` for the page). `pnpm build:page` = `node scripts/build-page.mjs` (deletes `dist-page/` and copies only `src/index.html` and the font to `dist-page/assets/fonts/`, the path the CSS asks for) `&& tsc -p tsconfig.page.json` (ES modules into `dist-page/js/`, `rootDir` the repo root, `rewriteRelativeImportExtensions`, `lib` ES2022 + DOM, no Node types) `&& tailwindcss -i src/page.css -o dist-page/page.css --minify`. `pnpm serve:page` = `pnpm build:page && npx http-server@14.1.1 dist-page -p 8081 -a 0.0.0.0 -d false -c-1`. `dist-page/` is git-ignored and is the only folder served (SEC-1). The root `tsconfig.json` has `lib: ["ES2022", "DOM"]`, so `npx tsc --noEmit` also checks `page.ts`; `tsconfig.base.json` is unchanged. The devcontainer forwards port 8081 with the label "Test page" (S10).
 
 ## How the pieces connect
 
@@ -183,7 +183,7 @@ According to `Company-choice.md`:
   - image `mcr.microsoft.com/devcontainers/javascript-node:24` (Debian, glibc), remote user `node`;
   - features: Python 3.12 (for `webapp-testing` scripts and the future FastAPI backend), GitHub CLI (`gh`) and sshd;
   - no Docker socket mount and no Docker-in-Docker yet (see "Infrastructure plan" below);
-  - `post-create.sh`: `corepack enable` + `corepack install` (the pnpm version pinned in `packageManager`), `pnpm install --frozen-lockfile`, `uv sync` only when `pyproject.toml` exists, Playwright with Chromium for `.agents/skills/webapp-testing`, the Chromium build of the dev MCP servers (`npx -y playwright@1.64.0-alpha-1790635538000 install chromium`, the exact Playwright pinned by `@playwright/mcp@0.0.83`), and the Claude Code CLI; it ends by printing the Node, pnpm and Python versions.
+  - `post-create.sh`: `corepack enable` + `corepack install` (the pnpm version pinned in `packageManager`), `pnpm install --frozen-lockfile`, `uv sync` only when `pyproject.toml` exists, Playwright with Chromium for `.agents/skills/webapp-testing`, the `a11y-gate` requirements (`axe-playwright-python==0.1.8`, from `.agents/skills/a11y-gate/requirements.txt`, since M3-S10), the Chromium build of the dev MCP servers (`npx -y playwright@1.64.0-alpha-1790635538000 install chromium`, the exact Playwright pinned by `@playwright/mcp@0.0.83`), and the Claude Code CLI; it ends by printing the Node, pnpm and Python versions.
 - **Node 24 everywhere:** local development (`.nvmrc` = `24`, `engines` `>=24 <25`), the devcontainer image, and the future Docker images on the VPS, which will be based on the official Node 24 images.
 - **Ports:**
 
@@ -192,11 +192,11 @@ According to `Company-choice.md`:
 | 3000 | `uis/website` (`pnpm dev:website`) |
 | 3001 | `uis/backoffice` |
 | 8080 | Root public site (Milestone 2, `npx http-server`) |
-| 8081 | Milestone 3 test page (`pnpm serve:page`, serves `dist-page/`; forwarded by the devcontainer from S10) |
+| 8081 | Milestone 3 test page (`pnpm serve:page`, serves `dist-page/`) |
 | 8000 | FastAPI API (future) in `services/` |
 | 5678 | n8n (`workflows/`) |
 
-The devcontainer forwards 3000, 3001, 8000, 5678 and 8080, labelled Website, Backoffice, API, n8n and Public site.
+The devcontainer forwards 3000, 3001, 8000, 5678, 8080 and 8081, labelled Website, Backoffice, API, n8n, Public site and Test page (8081 since M3-S10).
 
 ## Infrastructure plan
 

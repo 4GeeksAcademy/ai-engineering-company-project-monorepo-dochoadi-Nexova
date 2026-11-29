@@ -16,6 +16,8 @@ Evidence matrix for Milestone 3 of the Nexova Solutions monorepo: TypeScript uti
 | S08 | The optional test page |
 | S09 | E8, E10–E12, E16–E18 and a re-check of all |
 | S10 | Devcontainer and documentation |
+| S10b | Final audit of the whole milestone (read-only, no commit; run twice) |
+| S10c | Fixes from the developer's decision review (M3-70, M3-76, M3-78 / B3 and the other open items) and the validation guide: `docs/milestone-3/how-to-validate.md` (every criterion, its command and its expected result) and a step-by-step guide to test it through the test page on port 8081 |
 | S11 | Recap, report and pull request |
 | S12 | Merge, only when the developer asks, after the instructor's approval |
 
@@ -168,9 +170,9 @@ Fields as in [`model.md`](./model.md). Not part of the briefing.
 
 | ID | Criterion | Step | Files | How to verify | Result |
 | --- | --- | --- | --- | --- | --- |
-| H1 | All changes in the `feature/domain-models` branch | S01–S11 | Git history | `git branch --show-current`; `git log origin/main..HEAD` | Met so far (S01–S08): every commit since the kickoff is on `feature/domain-models` (`git log origin/main..HEAD`); re-checked at S11 |
-| H2 | Commits with descriptive messages | S01–S11 | Git history | Read `git log origin/main..HEAD` | Met so far (S01–S08): every commit follows the convention (`[M3-S<NN>][E<n>] type(scope): description`); exceptions recorded: M3-62 (trailer), M3-77 (missing scope in S00 and S01); re-checked at S11 |
-| H3 | Branch pushed to the remote | S01–S11 | GitHub | `git status --short --branch` shows no "ahead" | Met so far (S01–S08): `git status --short --branch` showed no "ahead" after each commit (S08 `061cbed`); re-checked at S11 |
+| H1 | All changes in the `feature/domain-models` branch | S01–S11 | Git history | `git branch --show-current`; `git log origin/main..HEAD` | Met so far (S01–S10): every commit since the kickoff is on `feature/domain-models` (`git log origin/main..HEAD`, last S09 `de8366c`); re-checked at S11 |
+| H2 | Commits with descriptive messages | S01–S11 | Git history | Read `git log origin/main..HEAD` | Met so far (S01–S10): every commit follows the convention (`[M3-S<NN>][E<n>] type(scope): description`), up to S09 `de8366c`; exceptions recorded: M3-62 (trailer), M3-77 (missing scope in S00 and S01); re-checked at S11 |
+| H3 | Branch pushed to the remote | S01–S11 | GitHub | `git status --short --branch` shows no "ahead" | Met so far (S01–S10): `git status --short --branch` showed no "ahead" after each commit (S09 `de8366c`); re-checked at S11 |
 | H4 | A Pull Request from the branch to main | S11 | GitHub | `gh pr view` | Pending (S11) |
 | H5 | The PR description includes what functionalities were implemented, what challenges were encountered and how they were solved, and screenshots of the test interface (optional) | S11 | GitHub | Read the PR description | Pending (S11) |
 | H6 | The PR link submitted on the 4Geeks platform | S11 | 4Geeks platform | The developer confirms it | Pending (S11) |
@@ -181,6 +183,6 @@ Fields as in [`model.md`](./model.md). Not part of the briefing.
 | --- | --- | --- | --- | --- | --- |
 | P1 | `security-gate` passes | S09, S11 | `docs/milestone-3/security.md` | `bash .agents/skills/security-gate/check.sh 3` exits 0 | Met (S09): `bash .agents/skills/security-gate/check.sh 3` exit 0, 8 PASS lines (criterion 5 for the site and the test page); `/security-review`: no findings; `docs/milestone-3/security.md` |
 | P2 | `a11y-gate` passes on the test page | S09, S11 | `docs/milestone-3/accessibility.md` | `bash .agents/skills/a11y-gate/check.sh 3` exits 0, with the page covered | Met (S09): `bash .agents/skills/a11y-gate/check.sh 3` exit 0, 95 PASS (4 site pages and the test page, 9 criteria); `docs/milestone-3/accessibility.md` |
-| P3 | Memory bank updated in every step | S01–S11 | `memory-bank/` | `bash .agents/skills/update-memory-bank/check.sh` exits 0 in each step | Pending (S11): the memory check exits 0 in every step so far (S01–S09); the final check at S11 |
+| P3 | Memory bank updated in every step | S01–S11 | `memory-bank/` | `bash .agents/skills/update-memory-bank/check.sh` exits 0 in each step | Pending (S11): the memory check exits 0 in every step so far (S01–S10); the final check at S11 |
 | P4 | Milestone recap and report (S11) | S11 | `docs/milestone-3/recap.md`, `docs/milestone-3/report.md` | `bash .agents/skills/milestone-recap/check.sh 3` exits 0 | Pending (S11) |
-| P5 | Every step's learning log explains each new function in plain words ("How it works") | S01–S11 | `docs/milestone-3/learning-log.md` | Read each "How it works" part | Met (S01–S09): every learning-log entry from S00 to S09 has a "How it works" part explaining each new function; P5 is re-checked at S11 |
+| P5 | Every step's learning log explains each new function in plain words ("How it works") | S01–S11 | `docs/milestone-3/learning-log.md` | Read each "How it works" part | Met (S01–S10): every learning-log entry from S00 to S10 has a "How it works" part explaining each new function or change; P5 is re-checked at S11 |

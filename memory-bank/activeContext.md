@@ -17,7 +17,8 @@ Type: status
 - **S06 (`c804a5c`):** the briefing reports (`countCandidatesByStatus`, `calculateAverageSalary`, `findTopSkills`, `calculateVacancyFillRate`) and the KPIs (`countProcessesByStage`, `calculateAverageTimeToHire`, `getSlaStatus`, `calculateL1ResolutionRate`, `calculateAverageResolutionHours`, `calculateOverrideRate`) in `src/utils/transformations.ts`, with `SLA_HOURS` imported from `packages/shared`; the demo's recruitment and per-client blocks; 26 tests.
 - **S07 (`08c0590`):** `src/utils/validations.ts` (`isValidEmail`, `validateCandidate`, `validateVacancy`, `validateSelectionProcess`, `validateClientCompany`, `validateSupportTicket`), `sampleInvalidCandidate`, the demo's validation and manual-review block, 42 tests.
 - **S08 (`061cbed`):** the test page (`src/index.html`, `src/page.ts`, `src/page.css`, `tsconfig.page.json`, `scripts/build-page.mjs`, `pnpm build:page` / `pnpm serve:page` on port 8081, served only from `dist-page/`), the finished demo (every `src/utils/` function), `src/tests/page.test.ts`, a browser check (axe 0, keyboard, 320 px) and three screenshots.
-- **S09 (2026-11-28, staged for approval):** both gates extended to the domain code and the test page (security-gate 5–7; a11y-gate on the test page plus criterion 9, form-row alignment), `src/tests/quality.test.ts`, `/code-review`, `/security-review` and an independent reviewer, four small fixes, the evaluation matrix re-checked (B3 Not met, M3-78).
+- **S10 (2026-11-29, staged for approval):** the README finished (M3-56), the records of S09, the plan with S10b and S10c, and the devcontainer: port 8081 forwarded as "Test page" and the `a11y-gate` requirements installed by `post-create.sh` (M3-03).
+- **S09 (`de8366c`):** both gates extended to the domain code and the test page (security-gate 5–7; a11y-gate on the test page plus criterion 9, form-row alignment), `src/tests/quality.test.ts`, `/code-review`, `/security-review` and an independent reviewer, four small fixes, the evaluation matrix re-checked (B3 Not met, M3-78).
 
 **Milestone 2 — Your Company's Public Website is complete and merged** into `main` on 2026-11-16 as `ee14825` (PR #2). The instructor approved Milestone 2 through the 4Geeks platform before the 2026-11-16 merge; the developer chose not to comment in the PR. It does not block Milestone 3. Briefing: `docs/milestone-2/BRIEFING.md`; evidence: `docs/milestone-2/evaluation.md`.
 
@@ -25,10 +26,11 @@ Type: status
 
 ## Next steps
 
-1. **S10:** documentation and the devcontainer: forward port 8081 for the test page, add axe to `post-create.sh` (M3-03), and finish the README (M3-56).
-2. **Needs the developer** (from the S09 reviews): M3-70 (a skill in both the required and preferred lists scores twice), M3-76 (`isValidEmail` accepts trailing or double dots), M3-78 (the score does not defend against invalid data: NaN experience gets 20 points; B3 Not met until decided).
-3. **Every step:** ends staged with a review patch; commit and push only with the developer's commit prompt.
-4. **Before the recap and PR:** the end-of-milestone decision review.
+1. **S10b:** final audit of the whole milestone (read-only, no commit; run twice).
+2. **Decision review with the developer:** M3-70, M3-76, M3-78 (B3 Not met until decided) and the other open items of the M1, M2 and M3 logs and the backlog.
+3. **S10c:** the fixes from that review, and `docs/milestone-3/how-to-validate.md` (every criterion, its command and its expected result) with a step-by-step guide on the test page (port 8081). Then S11 (recap, report and pull request).
+4. **Every step:** ends staged with a review patch; commit and push only with the developer's commit prompt.
+5. **Before the recap and PR:** the end-of-milestone decision review.
 
 ## Milestone 3 decisions (approved by the developer, 2026-11-22)
 
