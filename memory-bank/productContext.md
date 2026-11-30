@@ -68,6 +68,21 @@ Source: `CONTEXT.md` (department profiles) and `Company-choice.md`. Nexova has 1
 - **Problem:** there is no telemetry or centralised logging; when something fails, they find out through users.
 - **What they need:** centralised telemetry and logging, a data pipeline that feeds each area's dashboards, real-time monitoring with automatic alerts, and an internal engineering agent that answers architecture questions by querying technical documentation.
 
+## Candidate scoring and vacancy matching engine (Milestone 3)
+
+- **What it is:** the logic that scores each candidate from 0 to 100 against a vacancy (skills 40, experience 20, seniority 15, English 15, salary 10), ranks them and reports on the selection pipeline.
+- **Who uses it:** Javier Almeida's 40 selection consultants, later through a UI. Consultants rank candidates with it and see why each one got their score.
+- **Explains itself (since M3-S05):** each score comes with its five parts, the matched and missing skills, and warnings (for example `salary-below-range`, `remote-mismatch`, `candidate-not-active`) that tell the consultant what to check. Equal scores are ordered by required skills matched, then availability, never by salary.
+- **Limit:** the score is a ranking aid, never an automatic rejection: a warning never lowers a score or removes a candidate, and the consultant decides. Candidates with invalid data go to manual review.
+
+## Reports and KPIs (Milestone 3, S06)
+
+- **Recruitment (Javier Almeida's team):** candidates by status, average expected salary, the most common skills, the vacancy fill rate, processes by stage, the average time to hire, and how often consultants override the ranking (the signal for calibrating the score).
+- **Customer Support (Roberto Díaz's team):** the SLA traffic light per ticket (On time, At risk from 20 h, Breached after the 24 h SLA, imported from `packages/shared`), the Level 1 resolution rate (target ≥ 40 %) and the average resolution time (target < 24 h).
+- **One client at a time:** every report receives one client's data only, so a client's numbers never include another client's records.
+- **Bad data goes to manual review (S07):** candidates, vacancies, processes, clients and tickets are validated before they are used. A candidate with invalid data (for example a salary of 0 or a broken email) is listed with every error for the consultant to fix, and is never silently scored or ranked (GDPR Art. 22).
+- **A test page (S08):** consultants and support supervisors can try the functions by hand on an internal page (`pnpm serve:page`, port 8081): filter, sort and search candidates, see the explained ranking and the manual-review list, the recruitment report, and one client's support numbers with the SLA status at a chosen time. It runs on synthetic sample data only.
+
 ## Users of what we build
 
 | User | Who they are | What they expect from our systems |

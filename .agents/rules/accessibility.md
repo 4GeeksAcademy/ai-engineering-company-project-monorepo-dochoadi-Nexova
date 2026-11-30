@@ -1,11 +1,13 @@
 ---
 description: Accessibility rules (WCAG 2.2 AA) for every page and UI of the Nexova monorepo, organised by audience.
-globs: ["uis/**", "*.html", "es/*.html", "validation.js"]
+globs: ["uis/**", "*.html", "es/*.html", "validation.js", "src/index.html", "src/page.ts"]
 ---
 
-Scope: files matching uis/**, *.html, es/*.html and validation.js
+Scope: files matching uis/**, *.html, es/*.html, validation.js, src/index.html and src/page.ts
 
-Target: **WCAG 2.2 AA** on every page. Nexova's 2019 website is "slow and not accessible" (`BRIEFING.md`); the new site must work for people with disabilities, older adults, people in harsh environments (bright sun, noise) and everyone else. Verify with the `a11y-gate` skill (`.agents/skills/a11y-gate/check.sh <milestone>`) before every PR.
+The Milestone 3 test page (`src/index.html`, `src/page.ts`) is an internal English-only tool, so rule 2 (language switcher) does not apply to it; every other rule does.
+
+Target: **WCAG 2.2 AA** on every page. Nexova's 2019 website is "slow and not accessible" (`docs/milestone-2/BRIEFING.md`); the new site must work for people with disabilities, older adults, people in harsh environments (bright sun, noise) and everyone else. Verify with the `a11y-gate` skill (`.agents/skills/a11y-gate/check.sh <milestone>`) before every PR.
 
 ## Language
 

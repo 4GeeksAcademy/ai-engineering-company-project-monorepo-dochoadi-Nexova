@@ -1,0 +1,8 @@
+/*
+ * Tailwind source for the Milestone 3 test page (compiled to dist-page/page.css by `pnpm build:page`).
+ * It reuses the Milestone 2 theme (brand tokens, Instrument Sans) from the root tailwind.css; nothing is retyped.
+ */
+@import "../tailwind.css";
+
+@source "./index.html";
+@source "./page.ts";

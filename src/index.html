@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'self'; base-uri 'self'; object-src 'none'">
+    <meta name="robots" content="noindex">
+    <title>Nexova domain functions — test page</title>
+    <!-- Internal test page (Milestone 3). It works only from the built copy: run `pnpm serve:page` and open port 8081.
+         The paths below (./page.css, ./js/src/page.js) are those of dist-page/, never of the repository. -->
+    <link rel="stylesheet" href="./page.css">
+    <script type="module" src="./js/src/page.js"></script>
+  </head>
+  <body class="min-h-screen bg-brand-cream font-brand text-[17px]/[1.6] text-brand-ink antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-brand-pill focus:bg-brand-green focus:px-5 focus:font-semibold focus:text-brand-cream focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Skip to main content</a>
+
+    <header class="bg-brand-green text-brand-cream">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-4">
+        <p class="font-semibold tracking-tight">Nexova<span aria-hidden="true" class="text-brand-coral">.</span> internal tool</p>
+        <p class="text-[15px] text-brand-sage">Milestone 3 · sample data only</p>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="mx-auto max-w-5xl px-5 py-10 focus:outline-none">
+      <h1 class="text-[clamp(1.75rem,5vw,2.5rem)]/[1.15] font-semibold tracking-tight text-brand-green">Nexova domain functions — test page</h1>
+      <p class="mt-3 max-w-3xl text-brand-ink-soft">Try the Milestone 3 functions by hand on the synthetic sample data. Every result is computed by the same TypeScript functions as the tests and <code>pnpm demo</code>; a score is a ranking aid, and the consultant always decides.</p>
+
+      <nav aria-label="Sections" class="mt-6">
+        <ul class="flex flex-wrap gap-x-5 gap-y-1">
+          <li><a href="#candidates-title" class="inline-flex min-h-11 items-center font-semibold text-brand-green underline underline-offset-4 hover:text-brand-rust focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Candidates</a></li>
+          <li><a href="#ranking-title" class="inline-flex min-h-11 items-center font-semibold text-brand-green underline underline-offset-4 hover:text-brand-rust focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Ranking</a></li>
+          <li><a href="#report-title" class="inline-flex min-h-11 items-center font-semibold text-brand-green underline underline-offset-4 hover:text-brand-rust focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Recruitment report</a></li>
+          <li><a href="#support-title" class="inline-flex min-h-11 items-center font-semibold text-brand-green underline underline-offset-4 hover:text-brand-rust focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Support</a></li>
+        </ul>
+      </nav>
+
+      <!-- 1. Candidates: validation, filters, sorting and searches -->
+      <section aria-labelledby="candidates-title" class="mt-10 rounded-brand-card bg-brand-paper p-5 shadow-brand-card sm:p-8">
+        <h2 id="candidates-title" class="text-2xl font-semibold text-brand-green">Candidates</h2>
+        <p class="mt-2 text-brand-ink-soft">The 3 briefing candidates and one synthetic candidate with invalid data, each with its validation result.</p>
+
+        <form id="candidate-form" aria-labelledby="candidate-form-title" class="mt-6 grid gap-5 sm:grid-cols-2">
+          <h3 id="candidate-form-title" class="text-lg font-semibold sm:col-span-2">Filter and sort</h3>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-3">
+            <label for="filter-skills" class="font-semibold">Required skills</label>
+            <input id="filter-skills" name="skills" type="text" aria-describedby="filter-skills-hint" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+            <p id="filter-skills-hint" class="text-[15px] text-brand-ink-soft">Comma-separated, all must match (e.g. TypeScript, Node.js)</p>
+          </div>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-3">
+            <label for="filter-seniority" class="font-semibold">Seniority</label>
+            <select id="filter-seniority" name="seniority" aria-describedby="filter-seniority-hint" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+              <option value="">Any level</option>
+            </select>
+            <p id="filter-seniority-hint" class="text-[15px] text-brand-ink-soft">One exact level</p>
+          </div>
+          <fieldset class="sm:col-span-2">
+            <legend class="font-semibold">Availability (any of the checked ones; none checked = no filter)</legend>
+            <div id="filter-availability" class="mt-2 flex flex-wrap gap-3"></div>
+          </fieldset>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-2">
+            <label for="sort-field" class="font-semibold">Sort by</label>
+            <select id="sort-field" name="sortField" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+              <option value="">Original order</option>
+              <option value="salary">Expected salary</option>
+              <option value="experience">Years of experience</option>
+            </select>
+          </div>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-2">
+            <label for="sort-order" class="font-semibold">Order</label>
+            <select id="sort-order" name="sortOrder" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="inline-flex min-h-[54px] w-full items-center justify-center rounded-full border-2 border-transparent bg-brand-green px-6 py-3 text-[16.5px] font-semibold text-brand-cream hover:bg-brand-green-deep sm:w-auto sm:px-[30px] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Apply filters</button>
+          </div>
+        </form>
+        <div id="candidate-results" aria-live="polite" class="mt-6"></div>
+
+        <form id="search-form" aria-labelledby="search-form-title" class="mt-10 grid gap-5 sm:grid-cols-3">
+          <h3 id="search-form-title" class="text-lg font-semibold sm:col-span-3">Search</h3>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-3">
+            <label for="search-id" class="font-semibold">Candidate id</label>
+            <input id="search-id" name="id" type="text" value="C-2024-0453" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+          </div>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-3">
+            <label for="search-email" class="font-semibold">Email</label>
+            <input id="search-email" name="email" type="text" value="JUAN.PEREZ@email.com" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+          </div>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-3">
+            <label for="search-salary" class="font-semibold">Expected salary (USD)</label>
+            <input id="search-salary" name="salary" type="number" min="0" step="100" value="4200" aria-describedby="search-salary-hint" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+            <p id="search-salary-hint" class="text-[15px] text-brand-ink-soft">Uses binary search on the salaries sorted from low to high</p>
+          </div>
+          <div class="sm:col-span-3">
+            <button type="submit" class="inline-flex min-h-[54px] w-full items-center justify-center rounded-full border-2 border-transparent bg-brand-green px-6 py-3 text-[16.5px] font-semibold text-brand-cream hover:bg-brand-green-deep sm:w-auto sm:px-[30px] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Search</button>
+          </div>
+        </form>
+        <div id="search-results" aria-live="polite" class="mt-6"></div>
+      </section>
+
+      <!-- 2. Ranking for the sample vacancy -->
+      <section aria-labelledby="ranking-title" class="mt-10 rounded-brand-card bg-brand-paper p-5 shadow-brand-card sm:p-8">
+        <h2 id="ranking-title" class="text-2xl font-semibold text-brand-green">Ranking</h2>
+        <p id="ranking-vacancy" class="mt-2 text-brand-ink-soft"></p>
+        <form id="ranking-form" aria-labelledby="ranking-form-title" class="mt-6 flex flex-wrap items-end gap-5">
+          <h3 id="ranking-form-title" class="w-full text-lg font-semibold">Rank the valid candidates</h3>
+          <div class="flex min-h-12 items-center gap-3">
+            <input id="ranking-high-only" name="highOnly" type="checkbox" class="size-5 shrink-0 accent-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+            <label for="ranking-high-only">Show only high matches (score 90 or more)</label>
+          </div>
+          <button type="submit" class="inline-flex min-h-[54px] w-full items-center justify-center rounded-full border-2 border-transparent bg-brand-green px-6 py-3 text-[16.5px] font-semibold text-brand-cream hover:bg-brand-green-deep sm:w-auto sm:px-[30px] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Rank candidates</button>
+        </form>
+        <div id="ranking-results" aria-live="polite" class="mt-6"></div>
+      </section>
+
+      <!-- 3. Recruitment report -->
+      <section aria-labelledby="report-title" class="mt-10 rounded-brand-card bg-brand-paper p-5 shadow-brand-card sm:p-8">
+        <h2 id="report-title" class="text-2xl font-semibold text-brand-green">Recruitment report</h2>
+        <form id="report-form" aria-labelledby="report-form-title" class="mt-6 flex flex-wrap items-end gap-5">
+          <h3 id="report-form-title" class="w-full text-lg font-semibold">Report options</h3>
+          <div>
+            <label for="report-top-n" class="block font-semibold">Number of top skills</label>
+            <input id="report-top-n" name="topN" type="number" min="0" max="20" step="1" value="4" class="mt-1 block min-h-12 w-32 rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+          </div>
+          <button type="submit" class="inline-flex min-h-[54px] w-full items-center justify-center rounded-full border-2 border-transparent bg-brand-green px-6 py-3 text-[16.5px] font-semibold text-brand-cream hover:bg-brand-green-deep sm:w-auto sm:px-[30px] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Update report</button>
+        </form>
+        <div id="report-results" aria-live="polite" class="mt-6"></div>
+      </section>
+
+      <!-- 4. Support KPIs, one client at a time -->
+      <section aria-labelledby="support-title" class="mt-10 rounded-brand-card bg-brand-paper p-5 shadow-brand-card sm:p-8">
+        <h2 id="support-title" class="text-2xl font-semibold text-brand-green">Support, one client at a time</h2>
+        <p class="mt-2 text-brand-ink-soft">Every number below uses only the selected client's records.</p>
+        <form id="support-form" aria-labelledby="support-form-title" class="mt-6 grid gap-5 sm:grid-cols-3">
+          <h3 id="support-form-title" class="text-lg font-semibold sm:col-span-3">Client and report time</h3>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-2">
+            <label for="support-client" class="font-semibold">Client</label>
+            <select id="support-client" name="client" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral"></select>
+          </div>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-2">
+            <label for="support-time" class="font-semibold">Report time (UTC)</label>
+            <input id="support-time" name="reportTime" type="datetime-local" value="2026-11-05T10:00" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+          </div>
+          <div class="grid grid-rows-subgrid gap-y-1 row-span-2">
+            <label for="support-keyword" class="font-semibold">Knowledge-base keyword</label>
+            <input id="support-keyword" name="keyword" type="text" value="password" class="block min-h-12 w-full rounded-brand-field border-[1.5px] border-brand-green-mid bg-brand-paper px-4 py-2.5 text-brand-ink hover:border-brand-green focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">
+          </div>
+          <div class="sm:col-span-3">
+            <button type="submit" class="inline-flex min-h-[54px] w-full items-center justify-center rounded-full border-2 border-transparent bg-brand-green px-6 py-3 text-[16.5px] font-semibold text-brand-cream hover:bg-brand-green-deep sm:w-auto sm:px-[30px] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-coral">Show client</button>
+          </div>
+        </form>
+        <div id="support-results" aria-live="polite" class="mt-6"></div>
+      </section>
+    </main>
+
+    <footer class="mt-6 border-t border-brand-line">
+      <p class="mx-auto max-w-5xl px-5 py-6 text-[15px] text-brand-ink-soft">Academic project for 4Geeks Academy: fictional company, synthetic data only.</p>
+    </footer>
+  </body>
+</html>

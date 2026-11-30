@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Verifies the 8 acceptance criteria of the a11y-gate skill (see SKILL.md).
+# Verifies the 9 acceptance criteria of the a11y-gate skill (see SKILL.md).
+# Since M3-S09 it also checks the Milestone 3 test page (dist-page/index.html), with its output in $OUT/test-page/.
 # Usage: bash .agents/skills/a11y-gate/check.sh <milestone>
 # Prints PASS / FAIL / SKIP lines per page, width and criterion; exits 0 only when there is no FAIL.
 set -uo pipefail
@@ -26,6 +27,7 @@ CRITERIA=(
   "reflow: no horizontal scroll at 320px"
   "prefers-reduced-motion: reduce leaves no running CSS animations"
   "forced-colors screenshot saved for manual review"
+  "form fields in the same row start at the same height at 1280px"
 )
 
 echo "a11y-gate — Milestone $MILESTONE"
@@ -39,7 +41,7 @@ for p in "${SITE_PAGES[@]}"; do
   fi
 done
 
-if [ ${#pages[@]} -eq 0 ]; then
+if [ ${#pages[@]} -eq 0 ] && [ ! -f src/index.html ]; then
   echo "a11y-gate passed (no FAIL; no site pages yet)"
   exit 0
 fi
@@ -49,28 +51,55 @@ if ! python3 -c "import axe_playwright_python, playwright" 2>/dev/null; then
   exit 1
 fi
 
-# Serve the dist/ allowlist copy, exactly like the documented site command; never the repo root (SEC-1).
-if ! build_out="$(pnpm build:site 2>&1)"; then
-  echo "FAIL [0] pnpm build:site failed: $(echo "$build_out" | tail -1)"
-  exit 1
-fi
-npx -y "$HTTP_SERVER" dist -p "$PORT" -a 127.0.0.1 -d false -c-1 -s >/dev/null 2>&1 &
-server_pid=$!
+server_pid=""
 stop_server() {
   # http-server renames its process to "http-server", so stop it by the port it listens on.
   for pid in $(ss -ltnpH "sport = :$PORT" 2>/dev/null | grep -oE 'pid=[0-9]+' | cut -d= -f2); do kill "$pid" 2>/dev/null; done
-  kill "$server_pid" 2>/dev/null
-  wait "$server_pid" 2>/dev/null
+  if [ -n "$server_pid" ]; then
+    kill "$server_pid" 2>/dev/null
+    wait "$server_pid" 2>/dev/null
+  fi
 }
 trap stop_server EXIT
 
-for _ in $(seq 1 60); do
-  curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break
-  sleep 0.5
-done
+status=0
+# The site pages (since M3-S09 the test page below still runs when none of them exists yet).
+if [ ${#pages[@]} -gt 0 ]; then
+  # Serve the dist/ allowlist copy, exactly like the documented site command; never the repo root (SEC-1).
+  if ! build_out="$(pnpm build:site 2>&1)"; then
+    echo "FAIL [0] pnpm build:site failed: $(echo "$build_out" | tail -1)"
+    exit 1
+  fi
+  npx -y "$HTTP_SERVER" dist -p "$PORT" -a 127.0.0.1 -d false -c-1 -s >/dev/null 2>&1 &
+  server_pid=$!
 
-python3 "$SKILL_DIR/a11y_check.py" --base "http://127.0.0.1:$PORT" --out "$OUT" --pages "${pages[@]}"
-status=$?
+  for _ in $(seq 1 60); do
+    curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break
+    sleep 0.5
+  done
+
+  python3 "$SKILL_DIR/a11y_check.py" --base "http://127.0.0.1:$PORT" --out "$OUT" --pages "${pages[@]}"
+  status=$?
+fi
+
+# The Milestone 3 test page (since M3-S09): build dist-page/ and serve that copy the same way, never the repo root.
+if [ -f src/index.html ]; then
+  stop_server
+  if ! build_out="$(pnpm build:page 2>&1)"; then
+    echo "FAIL [0] pnpm build:page failed: $(echo "$build_out" | tail -1)"
+    status=1
+  else
+    npx -y "$HTTP_SERVER" dist-page -p "$PORT" -a 127.0.0.1 -d false -c-1 -s >/dev/null 2>&1 &
+    server_pid=$!
+    for _ in $(seq 1 60); do
+      curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break
+      sleep 0.5
+    done
+    python3 "$SKILL_DIR/a11y_check.py" --base "http://127.0.0.1:$PORT" --out "$OUT/test-page" --pages index.html --label test-page || status=1
+  fi
+else
+  for i in "${!CRITERIA[@]}"; do echo "SKIP [$((i + 1))] test-page/index.html: ${CRITERIA[$i]} — src/index.html does not exist yet"; done
+fi
 
 if [ "$status" -eq 0 ]; then
   echo "a11y-gate passed (no FAIL)"
